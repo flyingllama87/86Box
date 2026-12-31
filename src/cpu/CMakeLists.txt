@@ -42,6 +42,7 @@ add_library(cpu OBJECT
     x87.c
     x87_ferr.c
     weitek3167.c
+    mem_timing.c
     x87_timings.c
 )
 

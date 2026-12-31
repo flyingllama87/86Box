@@ -5926,6 +5926,8 @@ cpu_update_waitstates(void)
         if (cpu_s->rspeed <= 8000000)
             cpu_rom_prefetch_cycles = cpu_mem_prefetch_cycles;
     }
+
+    cpu_mem_timing_update();
 }
 
 /* Sets the cost of the DRAM burst part of a cache line fill (the three transfers

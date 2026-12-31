@@ -79,6 +79,7 @@ file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/pc98_board.inc" "${da_board}\n")
 add_executable(pc98_machine_tests
     ../pc98_machine_test.c
     ../../../src/cpu/cpu.c
+    ../../../src/cpu/mem_timing.c
     ../../../src/cpu/cpu_table.c
     ../../../src/utils/ini.c
     ../../../src/mem/pc98_rom.c)

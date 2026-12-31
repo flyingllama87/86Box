@@ -469,6 +469,10 @@ static video_timings_t timing_gd54xx_isa = { .type = VIDEO_ISA,
 static video_timings_t timing_gd54xx_vlb = { .type = VIDEO_BUS,
                                              .write_b = 4, .write_w = 4, .write_l = 8,
                                              .read_b = 10, .read_w = 10, .read_l = 20 };
+/* Measured on a GD5428, whose CPU interface is 16 bits wide. */
+static video_timings_t timing_gd542x_vlb = { .type = VIDEO_BUS,
+                                             .write_b = 5, .write_w = 5, .write_l = 10,
+                                             .read_b = 11, .read_w = 11, .read_l = 22 };
 static video_timings_t timing_gd54xx_pci = { .type = VIDEO_PCI, .write_b = 4,
                                              .write_w = 4, .write_l = 8, .read_b = 10,
                                              .read_w = 10, .read_l = 20 };
@@ -6844,7 +6848,8 @@ gd54xx_init(const device_t *info)
     else if (info->flags & DEVICE_PCI)
         video_inform_card(&gd54xx->svga.timing, &timing_gd54xx_pci, VIDEO_FLAG_TYPE_SPECIAL, video_monitor_pending);
     else
-        video_inform_card(&gd54xx->svga.timing, &timing_gd54xx_vlb, VIDEO_FLAG_TYPE_SPECIAL, video_monitor_pending);
+        video_inform_card(&gd54xx->svga.timing, (id <= CIRRUS_ID_CLGD5429) ? &timing_gd542x_vlb : &timing_gd54xx_vlb,
+                          VIDEO_FLAG_TYPE_SPECIAL, video_monitor_pending);
 
     if (id >= CIRRUS_ID_CLGD5426) {
         svga_init(info, &gd54xx->svga, gd54xx, gd54xx->vram_size,

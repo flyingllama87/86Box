@@ -59,60 +59,66 @@
 /* No test for debug register breakpoints is needed on the fast paths: while
    one is armed no page is entered into the lookup tables, so every access
    takes the slow path, which makes the check (cpu_dr7_update()). */
-#    define readmemb_n(s, a, b)  mmut_readb(mmut_hit_r, 0, s, a, b)
-#    define readmemw_n(s, a, b)  mmut_readw(mmut_hit_r, 0, s, a, b)
-#    define readmeml_n(s, a, b)  mmut_readl(mmut_hit_r, 0, s, a, b)
-#    define readmemb_n2(s, a, b) mmut_readb(mmut_hit_r2, 1048576, s, a, b)
-#    define readmemw_n2(s, a, b) mmut_readw(mmut_hit_r2, 1048576, s, a, b)
-#    define readmeml_n2(s, a, b) mmut_readl(mmut_hit_r2, 1048576, s, a, b)
-#    define readmemb(s, a)       ((readlookup2[(uint32_t) ((s) + (a)) >> 12] == (uintptr_t) LOOKUP_INV || ((s) == 0xFFFFFFFF)) ? (((s) == 0xFFFFFFFF) ? readmembl_nh : readmembl)((s) + (a)) : *(uint8_t *) (readlookup2[(uint32_t) ((s) + (a)) >> 12] + (uintptr_t) ((s) + (a))))
-#    define readmemw(s, a)       ((readlookup2[(uint32_t) ((s) + (a)) >> 12] == (uintptr_t) LOOKUP_INV || ((s) == 0xFFFFFFFF) || (((s) + (a)) & 1)) ? (((s) == 0xFFFFFFFF) ? readmemwl_nh : readmemwl)((s) + (a)) : *(uint16_t *) (readlookup2[(uint32_t) ((s) + (a)) >> 12] + (uint32_t) ((s) + (a))))
-#    define readmeml(s, a)       ((readlookup2[(uint32_t) ((s) + (a)) >> 12] == (uintptr_t) LOOKUP_INV || ((s) == 0xFFFFFFFF) || (((s) + (a)) & 3)) ? (((s) == 0xFFFFFFFF) ? readmemll_nh : readmemll)((s) + (a)) : *(uint32_t *) (readlookup2[(uint32_t) ((s) + (a)) >> 12] + (uint32_t) ((s) + (a))))
-#    define readmemq(s, a)       ((readlookup2[(uint32_t) ((s) + (a)) >> 12] == (uintptr_t) LOOKUP_INV || ((s) == 0xFFFFFFFF) || (((s) + (a)) & 7)) ? (((s) == 0xFFFFFFFF) ? readmemql_nh : readmemql)((s) + (a)) : *(uint64_t *) (readlookup2[(uint32_t) ((s) + (a)) >> 12] + (uintptr_t) ((s) + (a))))
+/* What an access costs beyond a cache hit, for the interpreter (mem_timing.c). */
+#    ifndef MEM_TIMING_READ
+#        define MEM_TIMING_READ(addr)  ((void) 0)
+#        define MEM_TIMING_WRITE(addr) ((void) 0)
+#        define MEM_TIMING_WRITTEN()   ((void) 0)
+#    endif
+#    define readmemb_n(s, a, b)  (MEM_TIMING_READ((s) + (a)), mmut_readb(mmut_hit_r, 0, s, a, b))
+#    define readmemw_n(s, a, b)  (MEM_TIMING_READ((s) + (a)), mmut_readw(mmut_hit_r, 0, s, a, b))
+#    define readmeml_n(s, a, b)  (MEM_TIMING_READ((s) + (a)), mmut_readl(mmut_hit_r, 0, s, a, b))
+#    define readmemb_n2(s, a, b) (MEM_TIMING_READ((s) + (a)), mmut_readb(mmut_hit_r2, 1048576, s, a, b))
+#    define readmemw_n2(s, a, b) (MEM_TIMING_READ((s) + (a)), mmut_readw(mmut_hit_r2, 1048576, s, a, b))
+#    define readmeml_n2(s, a, b) (MEM_TIMING_READ((s) + (a)), mmut_readl(mmut_hit_r2, 1048576, s, a, b))
+#    define readmemb(s, a)       (MEM_TIMING_READ((s) + (a)), (readlookup2[(uint32_t) ((s) + (a)) >> 12] == (uintptr_t) LOOKUP_INV || ((s) == 0xFFFFFFFF)) ? (((s) == 0xFFFFFFFF) ? readmembl_nh : readmembl)((s) + (a)) : *(uint8_t *) (readlookup2[(uint32_t) ((s) + (a)) >> 12] + (uintptr_t) ((s) + (a))))
+#    define readmemw(s, a)       (MEM_TIMING_READ((s) + (a)), (readlookup2[(uint32_t) ((s) + (a)) >> 12] == (uintptr_t) LOOKUP_INV || ((s) == 0xFFFFFFFF) || (((s) + (a)) & 1)) ? (((s) == 0xFFFFFFFF) ? readmemwl_nh : readmemwl)((s) + (a)) : *(uint16_t *) (readlookup2[(uint32_t) ((s) + (a)) >> 12] + (uint32_t) ((s) + (a))))
+#    define readmeml(s, a)       (MEM_TIMING_READ((s) + (a)), (readlookup2[(uint32_t) ((s) + (a)) >> 12] == (uintptr_t) LOOKUP_INV || ((s) == 0xFFFFFFFF) || (((s) + (a)) & 3)) ? (((s) == 0xFFFFFFFF) ? readmemll_nh : readmemll)((s) + (a)) : *(uint32_t *) (readlookup2[(uint32_t) ((s) + (a)) >> 12] + (uint32_t) ((s) + (a))))
+#    define readmemq(s, a)       (MEM_TIMING_READ((s) + (a)), (readlookup2[(uint32_t) ((s) + (a)) >> 12] == (uintptr_t) LOOKUP_INV || ((s) == 0xFFFFFFFF) || (((s) + (a)) & 7)) ? (((s) == 0xFFFFFFFF) ? readmemql_nh : readmemql)((s) + (a)) : *(uint64_t *) (readlookup2[(uint32_t) ((s) + (a)) >> 12] + (uintptr_t) ((s) + (a))))
 /* The same for geteab() and its like, which had no operand pointer to use:
    the call says so. */
 #    define readmemb_ea(s, a)    ((readlookup2[(uint32_t) ((s) + (a)) >> 12] == (uintptr_t) LOOKUP_INV || ((s) == 0xFFFFFFFF)) ? (((s) == 0xFFFFFFFF) ? readmembl_nh : readmembl_eam)((s) + (a)) : *(uint8_t *) (readlookup2[(uint32_t) ((s) + (a)) >> 12] + (uintptr_t) ((s) + (a))))
 #    define readmemw_ea(s, a)    ((readlookup2[(uint32_t) ((s) + (a)) >> 12] == (uintptr_t) LOOKUP_INV || ((s) == 0xFFFFFFFF) || (((s) + (a)) & 1)) ? (((s) == 0xFFFFFFFF) ? readmemwl_nh : readmemwl_eam)((s) + (a)) : *(uint16_t *) (readlookup2[(uint32_t) ((s) + (a)) >> 12] + (uint32_t) ((s) + (a))))
 #    define readmeml_ea(s, a)    ((readlookup2[(uint32_t) ((s) + (a)) >> 12] == (uintptr_t) LOOKUP_INV || ((s) == 0xFFFFFFFF) || (((s) + (a)) & 3)) ? (((s) == 0xFFFFFFFF) ? readmemll_nh : readmemll_eam)((s) + (a)) : *(uint32_t *) (readlookup2[(uint32_t) ((s) + (a)) >> 12] + (uint32_t) ((s) + (a))))
 
-#    define writememb_n(s, a, b, v) mmut_writeb(s, a, b, v)
-#    define writememw_n(s, a, b, v) mmut_writew(s, a, b, v)
-#    define writememl_n(s, a, b, v) mmut_writel(s, a, b, v)
+#    define writememb_n(s, a, b, v) (MEM_TIMING_WRITE((s) + (a)), mmut_writeb(s, a, b, v), MEM_TIMING_WRITTEN())
+#    define writememw_n(s, a, b, v) (MEM_TIMING_WRITE((s) + (a)), mmut_writew(s, a, b, v), MEM_TIMING_WRITTEN())
+#    define writememl_n(s, a, b, v) (MEM_TIMING_WRITE((s) + (a)), mmut_writel(s, a, b, v), MEM_TIMING_WRITTEN())
 #    define writememb(s, a, v)                                                                         \
-        if (writelookup2[(uint32_t) ((s) + (a)) >> 12] == (uintptr_t) LOOKUP_INV || (s) == 0xFFFFFFFF) \
-            (((s) == 0xFFFFFFFF) ? writemembl_nh : writemembl)((s) + (a), v);                                                                  \
+        if (MEM_TIMING_WRITE((s) + (a)), writelookup2[(uint32_t) ((s) + (a)) >> 12] == (uintptr_t) LOOKUP_INV || (s) == 0xFFFFFFFF) \
+            ((((s) == 0xFFFFFFFF) ? writemembl_nh : writemembl)((s) + (a), v), MEM_TIMING_WRITTEN()); \
         else                                                                                           \
             *(uint8_t *) (writelookup2[(uint32_t) ((s) + (a)) >> 12] + (uintptr_t) ((s) + (a))) = v
 #    define writememw(s, a, v)                                                                                              \
-        if (writelookup2[(uint32_t) ((s) + (a)) >> 12] == (uintptr_t) LOOKUP_INV || ((s) == 0xFFFFFFFF) || (((s) + (a)) & 1)) \
-            (((s) == 0xFFFFFFFF) ? writememwl_nh : writememwl)((s) + (a), v);                                                                                       \
+        if (MEM_TIMING_WRITE((s) + (a)), writelookup2[(uint32_t) ((s) + (a)) >> 12] == (uintptr_t) LOOKUP_INV || ((s) == 0xFFFFFFFF) || (((s) + (a)) & 1)) \
+            ((((s) == 0xFFFFFFFF) ? writememwl_nh : writememwl)((s) + (a), v), MEM_TIMING_WRITTEN()); \
         else                                                                                                                \
             *(uint16_t *) (writelookup2[(uint32_t) ((s) + (a)) >> 12] + (uintptr_t) ((s) + (a))) = v
 #    define writememl(s, a, v)                                                                                              \
-        if (writelookup2[(uint32_t) ((s) + (a)) >> 12] == (uintptr_t) LOOKUP_INV || ((s) == 0xFFFFFFFF) || (((s) + (a)) & 3)) \
-            (((s) == 0xFFFFFFFF) ? writememll_nh : writememll)((s) + (a), v);                                                                                       \
+        if (MEM_TIMING_WRITE((s) + (a)), writelookup2[(uint32_t) ((s) + (a)) >> 12] == (uintptr_t) LOOKUP_INV || ((s) == 0xFFFFFFFF) || (((s) + (a)) & 3)) \
+            ((((s) == 0xFFFFFFFF) ? writememll_nh : writememll)((s) + (a), v), MEM_TIMING_WRITTEN()); \
         else                                                                                                                \
             *(uint32_t *) (writelookup2[(uint32_t) ((s) + (a)) >> 12] + (uintptr_t) ((s) + (a))) = v
 #    define writememq(s, a, v)                                                                                              \
-        if (writelookup2[(uint32_t) ((s) + (a)) >> 12] == (uintptr_t) LOOKUP_INV || ((s) == 0xFFFFFFFF) || (((s) + (a)) & 7)) \
-            (((s) == 0xFFFFFFFF) ? writememql_nh : writememql)((s) + (a), v);                                                                                       \
+        if (MEM_TIMING_WRITE((s) + (a)), writelookup2[(uint32_t) ((s) + (a)) >> 12] == (uintptr_t) LOOKUP_INV || ((s) == 0xFFFFFFFF) || (((s) + (a)) & 7)) \
+            ((((s) == 0xFFFFFFFF) ? writememql_nh : writememql)((s) + (a), v), MEM_TIMING_WRITTEN()); \
         else                                                                                                                \
             *(uint64_t *) (writelookup2[(uint32_t) ((s) + (a)) >> 12] + (uintptr_t) ((s) + (a))) = v
 /* The same for seteab() and its like when fetch_ea left no operand pointer:
    the call says so. */
 #    define writememb_ea(s, a, v)                                                                      \
         if (writelookup2[(uint32_t) ((s) + (a)) >> 12] == (uintptr_t) LOOKUP_INV || (s) == 0xFFFFFFFF) \
-            (((s) == 0xFFFFFFFF) ? writemembl_nh : writemembl_eam)((s) + (a), v);                       \
+            ((((s) == 0xFFFFFFFF) ? writemembl_nh : writemembl_eam)((s) + (a), v), MEM_TIMING_WRITTEN()); \
         else                                                                                           \
             *(uint8_t *) (writelookup2[(uint32_t) ((s) + (a)) >> 12] + (uintptr_t) ((s) + (a))) = v
 #    define writememw_ea(s, a, v)                                                                                           \
         if (writelookup2[(uint32_t) ((s) + (a)) >> 12] == (uintptr_t) LOOKUP_INV || ((s) == 0xFFFFFFFF) || (((s) + (a)) & 1)) \
-            (((s) == 0xFFFFFFFF) ? writememwl_nh : writememwl_eam)((s) + (a), v);                                            \
+            ((((s) == 0xFFFFFFFF) ? writememwl_nh : writememwl_eam)((s) + (a), v), MEM_TIMING_WRITTEN()); \
         else                                                                                                                \
             *(uint16_t *) (writelookup2[(uint32_t) ((s) + (a)) >> 12] + (uintptr_t) ((s) + (a))) = v
 #    define writememl_ea(s, a, v)                                                                                           \
         if (writelookup2[(uint32_t) ((s) + (a)) >> 12] == (uintptr_t) LOOKUP_INV || ((s) == 0xFFFFFFFF) || (((s) + (a)) & 3)) \
-            (((s) == 0xFFFFFFFF) ? writememll_nh : writememll_eam)((s) + (a), v);                                            \
+            ((((s) == 0xFFFFFFFF) ? writememll_nh : writememll_eam)((s) + (a), v), MEM_TIMING_WRITTEN()); \
         else                                                                                                                \
             *(uint32_t *) (writelookup2[(uint32_t) ((s) + (a)) >> 12] + (uintptr_t) ((s) + (a))) = v
 
@@ -990,6 +996,7 @@ geteab(void)
         return (cpu_rm & 4) ? cpu_state.regs[cpu_rm & 3].b.h : cpu_state.regs[cpu_rm & 3].b.l;
     if (ea_outside_limit(1))
         return 0;
+    MEM_TIMING_READ(easeg + cpu_state.eaaddr);
     if (eal_r)
         return *(uint8_t *) eal_r;
     return readmemb_ea(easeg, cpu_state.eaaddr);
@@ -1002,6 +1009,7 @@ geteaw(void)
         return cpu_state.regs[cpu_rm].w;
     if (ea_outside_limit(2))
         return 0;
+    MEM_TIMING_READ(easeg + cpu_state.eaaddr);
     if (eal_r)
         return *(uint16_t *) eal_r;
     return readmemw_ea(easeg, cpu_state.eaaddr);
@@ -1014,6 +1022,7 @@ geteal16(void)
         return cpu_state.regs[cpu_rm].l;
     if (ea_outside_limit(4))
         return 0;
+    MEM_TIMING_READ(easeg + cpu_state.eaaddr);
     if (eal_r)
         return *eal_r;
     return readmemw_ea(easeg, cpu_state.eaaddr) |
@@ -1027,6 +1036,7 @@ geteal(void)
         return cpu_state.regs[cpu_rm].l;
     if (ea_outside_limit(4))
         return 0;
+    MEM_TIMING_READ(easeg + cpu_state.eaaddr);
     if (eal_r)
         return *eal_r;
     return readmeml_ea(easeg, cpu_state.eaaddr);
@@ -1045,6 +1055,7 @@ geteab_mem(void)
 {
     if (ea_outside_limit(1))
         return 0;
+    MEM_TIMING_READ(easeg + cpu_state.eaaddr);
     if (eal_r)
         return *(uint8_t *) eal_r;
     return readmemb_ea(easeg, cpu_state.eaaddr);
@@ -1054,6 +1065,7 @@ geteaw_mem(void)
 {
     if (ea_outside_limit(2))
         return 0;
+    MEM_TIMING_READ(easeg + cpu_state.eaaddr);
     if (eal_r)
         return *(uint16_t *) eal_r;
     return readmemw_ea(easeg, cpu_state.eaaddr);
@@ -1063,6 +1075,7 @@ geteal_mem(void)
 {
     if (ea_outside_limit(4))
         return 0;
+    MEM_TIMING_READ(easeg + cpu_state.eaaddr);
     if (eal_r)
         return *eal_r;
     return readmeml_ea(easeg, cpu_state.eaaddr);
@@ -1087,6 +1100,7 @@ seteaq(uint64_t v)
 #    define seteab(v)                                                                 \
         if (cpu_mod != 3) {                                                           \
             CHECK_WRITE_COMMON(cpu_state.ea_seg, cpu_state.eaaddr, cpu_state.eaaddr); \
+            MEM_TIMING_WRITE(easeg + cpu_state.eaaddr); \
             if (eal_w)                                                                \
                 *(uint8_t *) eal_w = v;                                               \
             else                                                                      \
@@ -1098,6 +1112,7 @@ seteaq(uint64_t v)
 #    define seteaw(v)                                                                     \
         if (cpu_mod != 3) {                                                               \
             CHECK_WRITE_COMMON(cpu_state.ea_seg, cpu_state.eaaddr, cpu_state.eaaddr + 1); \
+            MEM_TIMING_WRITE(easeg + cpu_state.eaaddr); \
             if (eal_w)                                                                    \
                 *(uint16_t *) eal_w = v;                                                  \
             else                                                                          \
@@ -1108,6 +1123,7 @@ seteaq(uint64_t v)
         do {                                                                                  \
             if (cpu_mod != 3) {                                                               \
                 CHECK_WRITE_COMMON(cpu_state.ea_seg, cpu_state.eaaddr, cpu_state.eaaddr + 3); \
+                MEM_TIMING_WRITE(easeg + cpu_state.eaaddr); \
                 if (eal_w)                                                                    \
                     *eal_w = v;                                                               \
                 else {                                                                        \
@@ -1122,6 +1138,7 @@ seteaq(uint64_t v)
 #    define seteal(v)                                                                     \
         if (cpu_mod != 3) {                                                               \
             CHECK_WRITE_COMMON(cpu_state.ea_seg, cpu_state.eaaddr, cpu_state.eaaddr + 3); \
+            MEM_TIMING_WRITE(easeg + cpu_state.eaaddr); \
             if (eal_w)                                                                    \
                 *eal_w = v;                                                               \
             else                                                                          \
@@ -1130,16 +1147,19 @@ seteaq(uint64_t v)
             cpu_state.regs[cpu_rm].l = v
 
 #    define seteab_mem(v)           \
+        MEM_TIMING_WRITE(easeg + cpu_state.eaaddr); \
         if (eal_w)                  \
             *(uint8_t *) eal_w = v; \
         else                        \
             writememb_ea(easeg, cpu_state.eaaddr, v);
 #    define seteaw_mem(v)            \
+        MEM_TIMING_WRITE(easeg + cpu_state.eaaddr); \
         if (eal_w)                   \
             *(uint16_t *) eal_w = v; \
         else                         \
             writememw_ea(easeg, cpu_state.eaaddr, v);
 #    define seteal_mem(v) \
+        MEM_TIMING_WRITE(easeg + cpu_state.eaaddr); \
         if (eal_w)        \
             *eal_w = v;   \
         else              \
