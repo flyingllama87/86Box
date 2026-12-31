@@ -1,5 +1,10 @@
 #include "x86_interrupt.h"
 
+/* Cx486: "Multiplier: Word 3/5, Doubleword 7/9" (Cx486DLC data book, table 6-16);
+   the doubleword form was measured on a Cx486DX2. */
+#define CX486_MUL_W ((cpu_mod == 3) ? 3 : 5)
+#define CX486_MUL_L ((cpu_mod == 3) ? 7 : 9)
+
 static int
 opCBW(UNUSED(uint32_t fetchdat))
 {
@@ -110,7 +115,7 @@ opF6_a16(uint32_t fetchdat)
                 cpu_state.flags |= (C_FLAG | V_FLAG);
             else
                 cpu_state.flags &= ~(C_FLAG | V_FLAG);
-            CLOCK_CYCLES(13);
+            CLOCK_CYCLES(is_cx486 ? CX486_MUL_W : 13);
             PREFETCH_RUN(13, 2, rmdat, (cpu_mod == 3) ? 0 : 1, 0, 0, 0, 0);
             break;
         case 0x28: /*IMUL AL,b*/
@@ -121,7 +126,7 @@ opF6_a16(uint32_t fetchdat)
                 cpu_state.flags |= (C_FLAG | V_FLAG);
             else
                 cpu_state.flags &= ~(C_FLAG | V_FLAG);
-            CLOCK_CYCLES(14);
+            CLOCK_CYCLES(is_cx486 ? CX486_MUL_W : 14);
             PREFETCH_RUN(14, 2, rmdat, (cpu_mod == 3) ? 0 : 1, 0, 0, 0, 0);
             break;
         case 0x30: /*DIV AL,b*/
@@ -228,7 +233,7 @@ opF6_a32(uint32_t fetchdat)
                 cpu_state.flags |= (C_FLAG | V_FLAG);
             else
                 cpu_state.flags &= ~(C_FLAG | V_FLAG);
-            CLOCK_CYCLES(13);
+            CLOCK_CYCLES(is_cx486 ? CX486_MUL_W : 13);
             PREFETCH_RUN(13, 2, rmdat, (cpu_mod == 3) ? 0 : 1, 0, 0, 0, 1);
             break;
         case 0x28: /*IMUL AL,b*/
@@ -239,7 +244,7 @@ opF6_a32(uint32_t fetchdat)
                 cpu_state.flags |= (C_FLAG | V_FLAG);
             else
                 cpu_state.flags &= ~(C_FLAG | V_FLAG);
-            CLOCK_CYCLES(14);
+            CLOCK_CYCLES(is_cx486 ? CX486_MUL_W : 14);
             PREFETCH_RUN(14, 2, rmdat, (cpu_mod == 3) ? 0 : 1, 0, 0, 0, 1);
             break;
         case 0x30: /*DIV AL,b*/
@@ -347,7 +352,7 @@ opF7_w_a16(uint32_t fetchdat)
                 cpu_state.flags |= (C_FLAG | V_FLAG);
             else
                 cpu_state.flags &= ~(C_FLAG | V_FLAG);
-            CLOCK_CYCLES(21);
+            CLOCK_CYCLES(is_cx486 ? CX486_MUL_W : 21);
             PREFETCH_RUN(21, 2, rmdat, (cpu_mod == 3) ? 0 : 1, 0, 0, 0, 0);
             break;
         case 0x28: /*IMUL AX,w*/
@@ -359,7 +364,7 @@ opF7_w_a16(uint32_t fetchdat)
                 cpu_state.flags |= (C_FLAG | V_FLAG);
             else
                 cpu_state.flags &= ~(C_FLAG | V_FLAG);
-            CLOCK_CYCLES(22);
+            CLOCK_CYCLES(is_cx486 ? CX486_MUL_W : 22);
             PREFETCH_RUN(22, 2, rmdat, (cpu_mod == 3) ? 0 : 1, 0, 0, 0, 0);
             break;
         case 0x30: /*DIV AX,w*/
@@ -461,7 +466,7 @@ opF7_w_a32(uint32_t fetchdat)
                 cpu_state.flags |= (C_FLAG | V_FLAG);
             else
                 cpu_state.flags &= ~(C_FLAG | V_FLAG);
-            CLOCK_CYCLES(21);
+            CLOCK_CYCLES(is_cx486 ? CX486_MUL_W : 21);
             PREFETCH_RUN(21, 2, rmdat, (cpu_mod == 3) ? 0 : 1, 0, 0, 0, 1);
             break;
         case 0x28: /*IMUL AX,w*/
@@ -473,7 +478,7 @@ opF7_w_a32(uint32_t fetchdat)
                 cpu_state.flags |= (C_FLAG | V_FLAG);
             else
                 cpu_state.flags &= ~(C_FLAG | V_FLAG);
-            CLOCK_CYCLES(22);
+            CLOCK_CYCLES(is_cx486 ? CX486_MUL_W : 22);
             PREFETCH_RUN(22, 2, rmdat, (cpu_mod == 3) ? 0 : 1, 0, 0, 0, 1);
             break;
         case 0x30: /*DIV AX,w*/
@@ -575,7 +580,7 @@ opF7_l_a16(uint32_t fetchdat)
                 cpu_state.flags |= (C_FLAG | V_FLAG);
             else
                 cpu_state.flags &= ~(C_FLAG | V_FLAG);
-            CLOCK_CYCLES(21);
+            CLOCK_CYCLES(is_cx486 ? CX486_MUL_L : 21);
             PREFETCH_RUN(21, 2, rmdat, 0, (cpu_mod == 3) ? 0 : 1, 0, 0, 0);
             break;
         case 0x28: /*IMUL EAX,l*/
@@ -587,7 +592,7 @@ opF7_l_a16(uint32_t fetchdat)
                 cpu_state.flags |= (C_FLAG | V_FLAG);
             else
                 cpu_state.flags &= ~(C_FLAG | V_FLAG);
-            CLOCK_CYCLES(38);
+            CLOCK_CYCLES(is_cx486 ? CX486_MUL_L : 38);
             PREFETCH_RUN(38, 2, rmdat, 0, (cpu_mod == 3) ? 0 : 1, 0, 0, 0);
             break;
         case 0x30: /*DIV EAX,l*/
@@ -669,7 +674,7 @@ opF7_l_a32(uint32_t fetchdat)
                 cpu_state.flags |= (C_FLAG | V_FLAG);
             else
                 cpu_state.flags &= ~(C_FLAG | V_FLAG);
-            CLOCK_CYCLES(21);
+            CLOCK_CYCLES(is_cx486 ? CX486_MUL_L : 21);
             PREFETCH_RUN(21, 2, rmdat, 0, (cpu_mod == 3) ? 0 : 1, 0, 0, 1);
             break;
         case 0x28: /*IMUL EAX,l*/
@@ -681,7 +686,7 @@ opF7_l_a32(uint32_t fetchdat)
                 cpu_state.flags |= (C_FLAG | V_FLAG);
             else
                 cpu_state.flags &= ~(C_FLAG | V_FLAG);
-            CLOCK_CYCLES(38);
+            CLOCK_CYCLES(is_cx486 ? CX486_MUL_L : 38);
             PREFETCH_RUN(38, 2, rmdat, 0, (cpu_mod == 3) ? 0 : 1, 0, 0, 1);
             break;
         case 0x30: /*DIV EAX,l*/

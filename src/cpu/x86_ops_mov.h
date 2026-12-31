@@ -321,7 +321,7 @@ opMOV_AL_a16(uint32_t fetchdat)
     if (cpu_state.abrt)
         return 1;
     AL = temp;
-    CLOCK_CYCLES((is486) ? 1 : 4);
+    CLOCK_CYCLES(is_cx486 ? 2 : (is486 ? 1 : 4));
     PREFETCH_RUN(4, 3, -1, 1, 0, 0, 0, 0);
     return 0;
 }
@@ -338,7 +338,7 @@ opMOV_AL_a32(UNUSED(uint32_t fetchdat))
     if (cpu_state.abrt)
         return 1;
     AL = temp;
-    CLOCK_CYCLES((is486) ? 1 : 4);
+    CLOCK_CYCLES(is_cx486 ? 2 : (is486 ? 1 : 4));
     PREFETCH_RUN(4, 5, -1, 1, 0, 0, 0, 1);
     return 0;
 }
@@ -353,7 +353,7 @@ opMOV_AX_a16(uint32_t fetchdat)
     if (cpu_state.abrt)
         return 1;
     AX = temp;
-    CLOCK_CYCLES((is486) ? 1 : 4);
+    CLOCK_CYCLES(is_cx486 ? 2 : (is486 ? 1 : 4));
     PREFETCH_RUN(4, 3, -1, 1, 0, 0, 0, 0);
     return 0;
 }
@@ -370,7 +370,7 @@ opMOV_AX_a32(UNUSED(uint32_t fetchdat))
     if (cpu_state.abrt)
         return 1;
     AX = temp;
-    CLOCK_CYCLES((is486) ? 1 : 4);
+    CLOCK_CYCLES(is_cx486 ? 2 : (is486 ? 1 : 4));
     PREFETCH_RUN(4, 5, -1, 1, 0, 0, 0, 1);
     return 0;
 }
@@ -385,7 +385,7 @@ opMOV_EAX_a16(uint32_t fetchdat)
     if (cpu_state.abrt)
         return 1;
     EAX = temp;
-    CLOCK_CYCLES((is486) ? 1 : 4);
+    CLOCK_CYCLES(is_cx486 ? 2 : (is486 ? 1 : 4));
     PREFETCH_RUN(4, 3, -1, 0, 1, 0, 0, 0);
     return 0;
 }
@@ -402,7 +402,7 @@ opMOV_EAX_a32(UNUSED(uint32_t fetchdat))
     if (cpu_state.abrt)
         return 1;
     EAX = temp;
-    CLOCK_CYCLES((is486) ? 1 : 4);
+    CLOCK_CYCLES(is_cx486 ? 2 : (is486 ? 1 : 4));
     PREFETCH_RUN(4, 5, -1, 0, 1, 0, 0, 1);
     return 0;
 }
@@ -666,7 +666,7 @@ opMOV_r_b_a16(uint32_t fetchdat)
         if (cpu_state.abrt)
             return 1;
         setr8(cpu_reg, temp);
-        CLOCK_CYCLES(is486 ? 1 : 4);
+        CLOCK_CYCLES(is_cx486 ? 2 : (is486 ? 1 : 4));
         PREFETCH_RUN(4, 2, rmdat, 1, 0, 0, 0, 0);
     }
     return 0;
@@ -687,7 +687,7 @@ opMOV_r_b_a32(uint32_t fetchdat)
         if (cpu_state.abrt)
             return 1;
         setr8(cpu_reg, temp);
-        CLOCK_CYCLES(is486 ? 1 : 4);
+        CLOCK_CYCLES(is_cx486 ? 2 : (is486 ? 1 : 4));
         PREFETCH_RUN(4, 2, rmdat, 1, 0, 0, 0, 1);
     }
     return 0;
@@ -708,7 +708,7 @@ opMOV_r_w_a16(uint32_t fetchdat)
         if (cpu_state.abrt)
             return 1;
         cpu_state.regs[cpu_reg].w = temp;
-        CLOCK_CYCLES((is486) ? 1 : 4);
+        CLOCK_CYCLES(is_cx486 ? 2 : (is486 ? 1 : 4));
         PREFETCH_RUN(4, 2, rmdat, 1, 0, 0, 0, 0);
     }
     return 0;
@@ -729,7 +729,7 @@ opMOV_r_w_a32(uint32_t fetchdat)
         if (cpu_state.abrt)
             return 1;
         cpu_state.regs[cpu_reg].w = temp;
-        CLOCK_CYCLES((is486) ? 1 : 4);
+        CLOCK_CYCLES(is_cx486 ? 2 : (is486 ? 1 : 4));
         PREFETCH_RUN(4, 2, rmdat, 1, 0, 0, 0, 1);
     }
     return 0;
@@ -750,7 +750,7 @@ opMOV_r_l_a16(uint32_t fetchdat)
         if (cpu_state.abrt)
             return 1;
         cpu_state.regs[cpu_reg].l = temp;
-        CLOCK_CYCLES(is486 ? 1 : 4);
+        CLOCK_CYCLES(is_cx486 ? 2 : (is486 ? 1 : 4));
         PREFETCH_RUN(4, 2, rmdat, 0, 1, 0, 0, 0);
     }
     return 0;
@@ -771,7 +771,7 @@ opMOV_r_l_a32(uint32_t fetchdat)
         if (cpu_state.abrt)
             return 1;
         cpu_state.regs[cpu_reg].l = temp;
-        CLOCK_CYCLES(is486 ? 1 : 4);
+        CLOCK_CYCLES(is_cx486 ? 2 : (is486 ? 1 : 4));
         PREFETCH_RUN(4, 2, rmdat, 0, 1, 0, 0, 1);
     }
     return 0;
