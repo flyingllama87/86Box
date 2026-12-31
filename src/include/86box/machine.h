@@ -1005,6 +1005,7 @@ extern int             machine_at_px471_init(const machine_t *);
 extern int             machine_at_tg486g_init(const machine_t *);
 
 /* Symphony SL82C460 */
+extern int             machine_at_advantage60xxd_init(const machine_t *);
 extern int             machine_at_vs486f3vl_init(const machine_t *);
 
 /* m_at_socket3_pci.c */
