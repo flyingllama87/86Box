@@ -25,6 +25,7 @@ extern void cpu_mem_read(uint32_t addr);
 extern void cpu_mem_write(uint32_t addr);
 extern void cpu_mem_video_written(void);
 extern void cpu_mem_code(uint32_t addr);
+extern void cpu_mem_dma(void);
 
 /* The time, in CPU cycles, inside an instruction of the interpreter. */
 #define CPU_MEM_NOW() (tsc + (uint64_t) (int64_t) (cpu_mem_ins_cycles - cycles))

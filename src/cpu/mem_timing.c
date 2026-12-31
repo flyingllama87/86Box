@@ -19,8 +19,8 @@
  *
  *          The organization of the cache and the eight write buffers are from
  *          SGS-Thomson's ST486DX core data sheet. The point of a line fill at
- *          which the CPU goes on and the cost of refresh were measured on a
- *          Cx486DX2-66 with a CS4031.
+ *          which the CPU goes on and the cost of refresh and of a DMA transfer
+ *          were measured on a Cx486DX2-66 with a CS4031.
  *
  *          Copyright 2026 the 86Box contributors.
  */
@@ -42,6 +42,7 @@
 #define FILL_RESUME    5    /* T states of a line fill the CPU waits for */
 #define REFRESH_CLOCKS 13   /* T states a refresh takes the bus for */
 #define REFRESH_PERIOD 15.6 /* us */
+#define DMA_HOLD       1.5  /* us a transfer of the 8237 takes the bus for */
 
 #define DRAM_BLOCKS    8
 #define DRAM_ROW_SHIFT 12   /* 1M deep, 32 bits wide: 1024 columns */
@@ -68,6 +69,7 @@ static uint64_t bus_free;
 static uint64_t next_refresh;
 static int      clk;     /* CPU cycles in a T state */
 static uint32_t refresh; /* CPU cycles between refreshes */
+static uint32_t dma_hold; /* CPU cycles */
 
 static void
 cpu_mem_flush(void)
@@ -88,8 +90,10 @@ cpu_mem_timing_update(void)
     clk = (int) (cpu_dmulti + 0.5);
     if (clk < 1)
         clk = 1;
-    if (cpu_s != NULL)
-        refresh = (uint32_t) (REFRESH_PERIOD * cpu_s->rspeed / 1000000.0);
+    if (cpu_s != NULL) {
+        refresh  = (uint32_t) (REFRESH_PERIOD * cpu_s->rspeed / 1000000.0);
+        dma_hold = (uint32_t) (DMA_HOLD * cpu_s->rspeed / 1000000.0);
+    }
     if (on != cpu_mem_timing)
         cpu_mem_flush();
     cpu_mem_timing = on;
@@ -242,6 +246,14 @@ cpu_mem_video_written(void)
     limit    = now + (WRITE_BUFFERS * cost);
     if (bus_free > limit)
         cycles -= (int) (bus_free - limit);
+}
+
+/* The DMA controller has the bus for one transfer. The CPU goes on until it needs it. */
+void
+cpu_mem_dma(void)
+{
+    if (cpu_mem_timing)
+        bus_free = cpu_mem_bus_wait(CPU_MEM_NOW()) + dma_hold;
 }
 
 /* Called when execution gets to another line. */

@@ -25,6 +25,7 @@
 #define HAVE_STDARG_H
 #include <86box/86box.h>
 #include "cpu.h"
+#include "mem_timing.h"
 #include "x86.h"
 #include <86box/machine.h>
 #include <86box/mca.h>
@@ -3619,6 +3620,7 @@ dma_channel_read_legacy(int channel, int pc98_word)
     dma_pc98_adjust_page(channel, old_ac);
 
     dma_stat_rq |= (1 << channel);
+    cpu_mem_dma();
 
     dma_stop_check(channel);
 
@@ -3721,6 +3723,7 @@ dma_channel_write_legacy(int channel, uint16_t val, int pc98_word)
     dma_pc98_adjust_page(channel, old_ac);
 
     dma_stat_rq |= (1 << channel);
+    cpu_mem_dma();
 
     dma_stat_adv_pend &= ~(1 << channel);
 
