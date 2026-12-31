@@ -862,7 +862,6 @@ extern void            machine_at_ps2_ide_init(const machine_t *);
 
 /* m_at_socket1.c */
 /* CS4031 */
-extern int             machine_at_ast6066d_init(const machine_t *);
 extern int             machine_at_cs4031_init(const machine_t *);
 
 /* OPTi 481 */
@@ -1006,6 +1005,7 @@ extern int             machine_at_px471_init(const machine_t *);
 extern int             machine_at_tg486g_init(const machine_t *);
 
 /* Symphony SL82C460 */
+extern int             machine_at_advantage60xxd_init(const machine_t *);
 extern int             machine_at_vs486f3vl_init(const machine_t *);
 
 /* m_at_socket3_pci.c */
