@@ -112,8 +112,11 @@ fetch_ea_32_long(uint32_t rmdat)
             easeg            = ss;
             cpu_state.ea_seg = &cpu_state.seg_ss;
         }
-        if (((sib >> 3) & 7) != 4)
+        if (((sib >> 3) & 7) != 4) {
             cpu_state.eaaddr += cpu_state.regs[(sib >> 3) & 7].l << (sib >> 6);
+            if (is_cx486)
+                cycles--;
+        }
     } else {
         cpu_state.eaaddr = cpu_state.regs[cpu_rm].l;
         if (cpu_mod) {

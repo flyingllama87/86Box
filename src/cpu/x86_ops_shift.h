@@ -1,3 +1,9 @@
+/* Cx486: measured on a Cx486DX2, register forms by 1 and by an immediate. A count
+   in CL takes one more. */
+#define SHIFT_CLOCKS  ((cpu_mod == 3) ? (is_cx486 ? 1 : 3) : (is_cx486 ? 4 : 7))
+#define ROTATE_CLOCKS ((cpu_mod == 3) ? (is_cx486 ? 2 : 3) : (is_cx486 ? 4 : 7))
+#define RC_CLOCKS     ((cpu_mod == 3) ? (is_cx486 ? 5 : 9) : (is_cx486 ? 7 : 10))
+
 #    define OP_SHIFT_b(c, ea32)                                                                                                  \
         {                                                                                                                        \
             uint8_t temp_orig = temp;                                                                                            \
@@ -11,7 +17,7 @@
                     if (cpu_state.abrt)                                                                                          \
                         return 1;                                                                                                \
                     set_flags_rotate(FLAGS_ROL8, temp);                                                                          \
-                    CLOCK_CYCLES((cpu_mod == 3) ? 3 : 7);                                                                        \
+                    CLOCK_CYCLES(ROTATE_CLOCKS);                                                                                 \
                     PREFETCH_RUN((cpu_mod == 3) ? 3 : 7, 2, rmdat, (cpu_mod == 3) ? 0 : 1, 0, (cpu_mod == 3) ? 0 : 1, 0, ea32);  \
                     break;                                                                                                       \
                 case 0x08: /*ROR b,CL*/                                                                                          \
@@ -20,7 +26,7 @@
                     if (cpu_state.abrt)                                                                                          \
                         return 1;                                                                                                \
                     set_flags_rotate(FLAGS_ROR8, temp);                                                                          \
-                    CLOCK_CYCLES((cpu_mod == 3) ? 3 : 7);                                                                        \
+                    CLOCK_CYCLES(ROTATE_CLOCKS);                                                                                 \
                     PREFETCH_RUN((cpu_mod == 3) ? 3 : 7, 2, rmdat, (cpu_mod == 3) ? 0 : 1, 0, (cpu_mod == 3) ? 0 : 1, 0, ea32);  \
                     break;                                                                                                       \
                 case 0x10: /*RCL b,CL*/                                                                                          \
@@ -41,7 +47,7 @@
                         cpu_state.flags |= C_FLAG;                                                                               \
                     if ((cpu_state.flags & C_FLAG) ^ (temp >> 7))                                                                \
                         cpu_state.flags |= V_FLAG;                                                                               \
-                    CLOCK_CYCLES((cpu_mod == 3) ? 9 : 10);                                                                       \
+                    CLOCK_CYCLES(RC_CLOCKS);                                                                                     \
                     PREFETCH_RUN((cpu_mod == 3) ? 9 : 10, 2, rmdat, (cpu_mod == 3) ? 0 : 1, 0, (cpu_mod == 3) ? 0 : 1, 0, ea32); \
                     break;                                                                                                       \
                 case 0x18: /*RCR b,CL*/                                                                                          \
@@ -62,7 +68,7 @@
                         cpu_state.flags |= C_FLAG;                                                                               \
                     if ((temp ^ (temp >> 1)) & 0x40)                                                                             \
                         cpu_state.flags |= V_FLAG;                                                                               \
-                    CLOCK_CYCLES((cpu_mod == 3) ? 9 : 10);                                                                       \
+                    CLOCK_CYCLES(RC_CLOCKS);                                                                                     \
                     PREFETCH_RUN((cpu_mod == 3) ? 9 : 10, 2, rmdat, (cpu_mod == 3) ? 0 : 1, 0, (cpu_mod == 3) ? 0 : 1, 0, ea32); \
                     break;                                                                                                       \
                 case 0x20:                                                                                                       \
@@ -71,7 +77,7 @@
                     if (cpu_state.abrt)                                                                                          \
                         return 1;                                                                                                \
                     set_flags_shift(FLAGS_SHL8, temp_orig, c, ((uint32_t) temp << c) & 0xff);                                    \
-                    CLOCK_CYCLES((cpu_mod == 3) ? 3 : 7);                                                                        \
+                    CLOCK_CYCLES(SHIFT_CLOCKS);                                                                                  \
                     PREFETCH_RUN((cpu_mod == 3) ? 3 : 7, 2, rmdat, (cpu_mod == 3) ? 0 : 1, 0, (cpu_mod == 3) ? 0 : 1, 0, ea32);  \
                     break;                                                                                                       \
                 case 0x28: /*SHR b,CL*/                                                                                          \
@@ -79,7 +85,7 @@
                     if (cpu_state.abrt)                                                                                          \
                         return 1;                                                                                                \
                     set_flags_shift(FLAGS_SHR8, temp_orig, c, temp >> c);                                                        \
-                    CLOCK_CYCLES((cpu_mod == 3) ? 3 : 7);                                                                        \
+                    CLOCK_CYCLES(SHIFT_CLOCKS);                                                                                  \
                     PREFETCH_RUN((cpu_mod == 3) ? 3 : 7, 2, rmdat, (cpu_mod == 3) ? 0 : 1, 0, (cpu_mod == 3) ? 0 : 1, 0, ea32);  \
                     break;                                                                                                       \
                 case 0x38: /*SAR b,CL*/                                                                                          \
@@ -88,7 +94,7 @@
                     if (cpu_state.abrt)                                                                                          \
                         return 1;                                                                                                \
                     set_flags_shift(FLAGS_SAR8, temp_orig, c, temp);                                                             \
-                    CLOCK_CYCLES((cpu_mod == 3) ? 3 : 7);                                                                        \
+                    CLOCK_CYCLES(SHIFT_CLOCKS);                                                                                  \
                     PREFETCH_RUN((cpu_mod == 3) ? 3 : 7, 2, rmdat, (cpu_mod == 3) ? 0 : 1, 0, (cpu_mod == 3) ? 0 : 1, 0, ea32);  \
                     break;                                                                                                       \
             }                                                                                                                    \
@@ -107,7 +113,7 @@
                     if (cpu_state.abrt)                                                                                          \
                         return 1;                                                                                                \
                     set_flags_rotate(FLAGS_ROL16, temp);                                                                         \
-                    CLOCK_CYCLES((cpu_mod == 3) ? 3 : 7);                                                                        \
+                    CLOCK_CYCLES(ROTATE_CLOCKS);                                                                                 \
                     PREFETCH_RUN((cpu_mod == 3) ? 3 : 7, 2, rmdat, (cpu_mod == 3) ? 0 : 1, 0, (cpu_mod == 3) ? 0 : 1, 0, ea32);  \
                     break;                                                                                                       \
                 case 0x08: /*ROR w,CL*/                                                                                          \
@@ -116,7 +122,7 @@
                     if (cpu_state.abrt)                                                                                          \
                         return 1;                                                                                                \
                     set_flags_rotate(FLAGS_ROR16, temp);                                                                         \
-                    CLOCK_CYCLES((cpu_mod == 3) ? 3 : 7);                                                                        \
+                    CLOCK_CYCLES(ROTATE_CLOCKS);                                                                                 \
                     PREFETCH_RUN((cpu_mod == 3) ? 3 : 7, 2, rmdat, (cpu_mod == 3) ? 0 : 1, 0, (cpu_mod == 3) ? 0 : 1, 0, ea32);  \
                     break;                                                                                                       \
                 case 0x10: /*RCL w, c*/                                                                                          \
@@ -137,7 +143,7 @@
                         cpu_state.flags |= C_FLAG;                                                                               \
                     if ((cpu_state.flags & C_FLAG) ^ (temp >> 15))                                                               \
                         cpu_state.flags |= V_FLAG;                                                                               \
-                    CLOCK_CYCLES((cpu_mod == 3) ? 9 : 10);                                                                       \
+                    CLOCK_CYCLES(RC_CLOCKS);                                                                                     \
                     PREFETCH_RUN((cpu_mod == 3) ? 9 : 10, 2, rmdat, (cpu_mod == 3) ? 0 : 1, 0, (cpu_mod == 3) ? 0 : 1, 0, ea32); \
                     break;                                                                                                       \
                 case 0x18: /*RCR w, c*/                                                                                          \
@@ -158,7 +164,7 @@
                         cpu_state.flags |= C_FLAG;                                                                               \
                     if ((temp ^ (temp >> 1)) & 0x4000)                                                                           \
                         cpu_state.flags |= V_FLAG;                                                                               \
-                    CLOCK_CYCLES((cpu_mod == 3) ? 9 : 10);                                                                       \
+                    CLOCK_CYCLES(RC_CLOCKS);                                                                                     \
                     PREFETCH_RUN((cpu_mod == 3) ? 9 : 10, 2, rmdat, (cpu_mod == 3) ? 0 : 1, 0, (cpu_mod == 3) ? 0 : 1, 0, ea32); \
                     break;                                                                                                       \
                 case 0x20:                                                                                                       \
@@ -167,7 +173,7 @@
                     if (cpu_state.abrt)                                                                                          \
                         return 1;                                                                                                \
                     set_flags_shift(FLAGS_SHL16, temp_orig, c, ((uint32_t) temp << c) & 0xffff);                                 \
-                    CLOCK_CYCLES((cpu_mod == 3) ? 3 : 7);                                                                        \
+                    CLOCK_CYCLES(SHIFT_CLOCKS);                                                                                  \
                     PREFETCH_RUN((cpu_mod == 3) ? 3 : 7, 2, rmdat, (cpu_mod == 3) ? 0 : 1, 0, (cpu_mod == 3) ? 0 : 1, 0, ea32);  \
                     break;                                                                                                       \
                 case 0x28: /*SHR w, c*/                                                                                          \
@@ -175,7 +181,7 @@
                     if (cpu_state.abrt)                                                                                          \
                         return 1;                                                                                                \
                     set_flags_shift(FLAGS_SHR16, temp_orig, c, temp >> c);                                                       \
-                    CLOCK_CYCLES((cpu_mod == 3) ? 3 : 7);                                                                        \
+                    CLOCK_CYCLES(SHIFT_CLOCKS);                                                                                  \
                     PREFETCH_RUN((cpu_mod == 3) ? 3 : 7, 2, rmdat, (cpu_mod == 3) ? 0 : 1, 0, (cpu_mod == 3) ? 0 : 1, 0, ea32);  \
                     break;                                                                                                       \
                 case 0x38: /*SAR w, c*/                                                                                          \
@@ -184,7 +190,7 @@
                     if (cpu_state.abrt)                                                                                          \
                         return 1;                                                                                                \
                     set_flags_shift(FLAGS_SAR16, temp_orig, c, temp);                                                            \
-                    CLOCK_CYCLES((cpu_mod == 3) ? 3 : 7);                                                                        \
+                    CLOCK_CYCLES(SHIFT_CLOCKS);                                                                                  \
                     PREFETCH_RUN((cpu_mod == 3) ? 3 : 7, 2, rmdat, (cpu_mod == 3) ? 0 : 1, 0, (cpu_mod == 3) ? 0 : 1, 0, ea32);  \
                     break;                                                                                                       \
             }                                                                                                                    \
@@ -203,7 +209,7 @@
                     if (cpu_state.abrt)                                                                                          \
                         return 1;                                                                                                \
                     set_flags_rotate(FLAGS_ROL32, temp);                                                                         \
-                    CLOCK_CYCLES((cpu_mod == 3) ? 3 : 7);                                                                        \
+                    CLOCK_CYCLES(ROTATE_CLOCKS);                                                                                 \
                     PREFETCH_RUN((cpu_mod == 3) ? 3 : 7, 2, rmdat, (cpu_mod == 3) ? 0 : 1, 0, (cpu_mod == 3) ? 0 : 1, 0, ea32);  \
                     break;                                                                                                       \
                 case 0x08: /*ROR l,CL*/                                                                                          \
@@ -212,7 +218,7 @@
                     if (cpu_state.abrt)                                                                                          \
                         return 1;                                                                                                \
                     set_flags_rotate(FLAGS_ROR32, temp);                                                                         \
-                    CLOCK_CYCLES((cpu_mod == 3) ? 3 : 7);                                                                        \
+                    CLOCK_CYCLES(ROTATE_CLOCKS);                                                                                 \
                     PREFETCH_RUN((cpu_mod == 3) ? 3 : 7, 2, rmdat, (cpu_mod == 3) ? 0 : 1, 0, (cpu_mod == 3) ? 0 : 1, 0, ea32);  \
                     break;                                                                                                       \
                 case 0x10: /*RCL l, c*/                                                                                          \
@@ -233,7 +239,7 @@
                         cpu_state.flags |= C_FLAG;                                                                               \
                     if ((cpu_state.flags & C_FLAG) ^ (temp >> 31))                                                               \
                         cpu_state.flags |= V_FLAG;                                                                               \
-                    CLOCK_CYCLES((cpu_mod == 3) ? 9 : 10);                                                                       \
+                    CLOCK_CYCLES(RC_CLOCKS);                                                                                     \
                     PREFETCH_RUN((cpu_mod == 3) ? 9 : 10, 2, rmdat, 0, (cpu_mod == 3) ? 0 : 1, 0, (cpu_mod == 3) ? 0 : 1, ea32); \
                     break;                                                                                                       \
                 case 0x18: /*RCR l, c*/                                                                                          \
@@ -254,7 +260,7 @@
                         cpu_state.flags |= C_FLAG;                                                                               \
                     if ((temp ^ (temp >> 1)) & 0x40000000)                                                                       \
                         cpu_state.flags |= V_FLAG;                                                                               \
-                    CLOCK_CYCLES((cpu_mod == 3) ? 9 : 10);                                                                       \
+                    CLOCK_CYCLES(RC_CLOCKS);                                                                                     \
                     PREFETCH_RUN((cpu_mod == 3) ? 9 : 10, 2, rmdat, 0, (cpu_mod == 3) ? 0 : 1, 0, (cpu_mod == 3) ? 0 : 1, ea32); \
                     break;                                                                                                       \
                 case 0x20:                                                                                                       \
@@ -263,7 +269,7 @@
                     if (cpu_state.abrt)                                                                                          \
                         return 1;                                                                                                \
                     set_flags_shift(FLAGS_SHL32, temp_orig, c, temp << c);                                                       \
-                    CLOCK_CYCLES((cpu_mod == 3) ? 3 : 7);                                                                        \
+                    CLOCK_CYCLES(SHIFT_CLOCKS);                                                                                  \
                     PREFETCH_RUN((cpu_mod == 3) ? 3 : 7, 2, rmdat, 0, (cpu_mod == 3) ? 0 : 1, 0, (cpu_mod == 3) ? 0 : 1, ea32);  \
                     break;                                                                                                       \
                 case 0x28: /*SHR l, c*/                                                                                          \
@@ -271,7 +277,7 @@
                     if (cpu_state.abrt)                                                                                          \
                         return 1;                                                                                                \
                     set_flags_shift(FLAGS_SHR32, temp_orig, c, temp >> c);                                                       \
-                    CLOCK_CYCLES((cpu_mod == 3) ? 3 : 7);                                                                        \
+                    CLOCK_CYCLES(SHIFT_CLOCKS);                                                                                  \
                     PREFETCH_RUN((cpu_mod == 3) ? 3 : 7, 2, rmdat, 0, (cpu_mod == 3) ? 0 : 1, 0, (cpu_mod == 3) ? 0 : 1, ea32);  \
                     break;                                                                                                       \
                 case 0x38: /*SAR l, c*/                                                                                          \
@@ -280,7 +286,7 @@
                     if (cpu_state.abrt)                                                                                          \
                         return 1;                                                                                                \
                     set_flags_shift(FLAGS_SAR32, temp_orig, c, temp);                                                            \
-                    CLOCK_CYCLES((cpu_mod == 3) ? 3 : 7);                                                                        \
+                    CLOCK_CYCLES(SHIFT_CLOCKS);                                                                                  \
                     PREFETCH_RUN((cpu_mod == 3) ? 3 : 7, 2, rmdat, 0, (cpu_mod == 3) ? 0 : 1, 0, (cpu_mod == 3) ? 0 : 1, ea32);  \
                     break;                                                                                                       \
             }                                                                                                                    \
@@ -522,6 +528,8 @@ opD2_a16(uint32_t fetchdat)
     if (cpu_mod != 3)
         SEG_CHECK_WRITE(cpu_state.ea_seg);
     c    = CL & 31;
+    if (is_cx486)
+        CLOCK_CYCLES(1);
     temp = geteab();
     if (cpu_state.abrt)
         return 1;
@@ -540,6 +548,8 @@ opD2_a32(uint32_t fetchdat)
     if (cpu_mod != 3)
         SEG_CHECK_WRITE(cpu_state.ea_seg);
     c    = CL & 31;
+    if (is_cx486)
+        CLOCK_CYCLES(1);
     temp = geteab();
     if (cpu_state.abrt)
         return 1;
@@ -558,6 +568,8 @@ opD3_w_a16(uint32_t fetchdat)
     if (cpu_mod != 3)
         SEG_CHECK_WRITE(cpu_state.ea_seg);
     c    = CL & 31;
+    if (is_cx486)
+        CLOCK_CYCLES(1);
     temp = geteaw();
     if (cpu_state.abrt)
         return 1;
@@ -576,6 +588,8 @@ opD3_w_a32(uint32_t fetchdat)
     if (cpu_mod != 3)
         SEG_CHECK_WRITE(cpu_state.ea_seg);
     c    = CL & 31;
+    if (is_cx486)
+        CLOCK_CYCLES(1);
     temp = geteaw();
     if (cpu_state.abrt)
         return 1;
@@ -594,6 +608,8 @@ opD3_l_a16(uint32_t fetchdat)
     if (cpu_mod != 3)
         SEG_CHECK_WRITE(cpu_state.ea_seg);
     c    = CL & 31;
+    if (is_cx486)
+        CLOCK_CYCLES(1);
     temp = geteal();
     if (cpu_state.abrt)
         return 1;
@@ -612,6 +628,8 @@ opD3_l_a32(uint32_t fetchdat)
     if (cpu_mod != 3)
         SEG_CHECK_WRITE(cpu_state.ea_seg);
     c    = CL & 31;
+    if (is_cx486)
+        CLOCK_CYCLES(1);
     temp = geteal();
     if (cpu_state.abrt)
         return 1;
@@ -710,7 +728,7 @@ opD3_l_a32(uint32_t fetchdat)
         count = getbyte() & 31;                                                             \
         operation();                                                                        \
                                                                                             \
-        CLOCK_CYCLES(3);                                                                    \
+        CLOCK_CYCLES(is_cx486 ? 2 : 3);                                                   \
         PREFETCH_RUN(3, 3, rmdat, 0, (cpu_mod == 3) ? 0 : 1, 0, (cpu_mod == 3) ? 0 : 1, 0); \
         return 0;                                                                           \
     }                                                                                       \
@@ -724,7 +742,7 @@ opD3_l_a32(uint32_t fetchdat)
         count = CL & 31;                                                                    \
         operation();                                                                        \
                                                                                             \
-        CLOCK_CYCLES(3);                                                                    \
+        CLOCK_CYCLES(is_cx486 ? 2 : 3);                                                   \
         PREFETCH_RUN(3, 3, rmdat, 0, (cpu_mod == 3) ? 0 : 1, 0, (cpu_mod == 3) ? 0 : 1, 0); \
         return 0;                                                                           \
     }                                                                                       \

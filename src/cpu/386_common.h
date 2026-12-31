@@ -1037,6 +1037,8 @@ geteal(void)
     if (ea_outside_limit(4))
         return 0;
     MEM_TIMING_READ(easeg + cpu_state.eaaddr);
+    if (is_cx486 && ((easeg + cpu_state.eaaddr) & 3))
+        cycles -= 2; /* two accesses */
     if (eal_r)
         return *eal_r;
     return readmeml_ea(easeg, cpu_state.eaaddr);

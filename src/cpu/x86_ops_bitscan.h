@@ -47,9 +47,9 @@ opBSF_w_a16(uint32_t fetchdat)
     if (cpu_state.abrt)
         return 1;
 
-    BS_common(0, 16, 1, cpu_state.regs[cpu_reg].w, (is486) ? 1 : 3);
+    BS_common(0, 16, 1, cpu_state.regs[cpu_reg].w, is_cx486 ? 1 : ((is486) ? 1 : 3));
 
-    CLOCK_CYCLES((is486) ? 6 : 10);
+    CLOCK_CYCLES(is_cx486 ? 7 : ((is486) ? 6 : 10));
 #ifndef IS_DYNAREC
     instr_cycles += ((is486) ? 6 : 10);
     PREFETCH_RUN(instr_cycles, 2, rmdat, (cpu_mod == 3) ? 0 : 1, 0, 0, 0, 0);
@@ -71,9 +71,9 @@ opBSF_w_a32(uint32_t fetchdat)
     if (cpu_state.abrt)
         return 1;
 
-    BS_common(0, 16, 1, cpu_state.regs[cpu_reg].w, (is486) ? 1 : 3);
+    BS_common(0, 16, 1, cpu_state.regs[cpu_reg].w, is_cx486 ? 1 : ((is486) ? 1 : 3));
 
-    CLOCK_CYCLES((is486) ? 6 : 10);
+    CLOCK_CYCLES(is_cx486 ? 7 : ((is486) ? 6 : 10));
 #ifndef IS_DYNAREC
     instr_cycles += ((is486) ? 6 : 10);
     PREFETCH_RUN(instr_cycles, 2, rmdat, (cpu_mod == 3) ? 0 : 1, 0, 0, 0, 1);
@@ -95,9 +95,9 @@ opBSF_l_a16(uint32_t fetchdat)
     if (cpu_state.abrt)
         return 1;
 
-    BS_common(0, 32, 1, cpu_state.regs[cpu_reg].l, (is486) ? 1 : 3);
+    BS_common(0, 32, 1, cpu_state.regs[cpu_reg].l, is_cx486 ? 1 : ((is486) ? 1 : 3));
 
-    CLOCK_CYCLES((is486) ? 6 : 10);
+    CLOCK_CYCLES(is_cx486 ? 7 : ((is486) ? 6 : 10));
 #ifndef IS_DYNAREC
     instr_cycles += ((is486) ? 6 : 10);
     PREFETCH_RUN(instr_cycles, 2, rmdat, 0, (cpu_mod == 3) ? 0 : 1, 0, 0, 0);
@@ -119,9 +119,9 @@ opBSF_l_a32(uint32_t fetchdat)
     if (cpu_state.abrt)
         return 1;
 
-    BS_common(0, 32, 1, cpu_state.regs[cpu_reg].l, (is486) ? 1 : 3);
+    BS_common(0, 32, 1, cpu_state.regs[cpu_reg].l, is_cx486 ? 1 : ((is486) ? 1 : 3));
 
-    CLOCK_CYCLES((is486) ? 6 : 10);
+    CLOCK_CYCLES(is_cx486 ? 7 : ((is486) ? 6 : 10));
 #ifndef IS_DYNAREC
     instr_cycles += ((is486) ? 6 : 10);
     PREFETCH_RUN(instr_cycles, 2, rmdat, 0, (cpu_mod == 3) ? 0 : 1, 0, 0, 1);
@@ -144,9 +144,9 @@ opBSR_w_a16(uint32_t fetchdat)
     if (cpu_state.abrt)
         return 1;
 
-    BS_common(15, -1, -1, cpu_state.regs[cpu_reg].w, 3);
+    BS_common(15, -1, -1, cpu_state.regs[cpu_reg].w, is_cx486 ? 1 : (3));
 
-    CLOCK_CYCLES((is486) ? 6 : 10);
+    CLOCK_CYCLES(is_cx486 ? 7 : ((is486) ? 6 : 10));
 #ifndef IS_DYNAREC
     instr_cycles += ((is486) ? 6 : 10);
     PREFETCH_RUN(instr_cycles, 2, rmdat, (cpu_mod == 3) ? 0 : 1, 0, 0, 0, 0);
@@ -168,9 +168,9 @@ opBSR_w_a32(uint32_t fetchdat)
     if (cpu_state.abrt)
         return 1;
 
-    BS_common(15, -1, -1, cpu_state.regs[cpu_reg].w, 3);
+    BS_common(15, -1, -1, cpu_state.regs[cpu_reg].w, is_cx486 ? 1 : (3));
 
-    CLOCK_CYCLES((is486) ? 6 : 10);
+    CLOCK_CYCLES(is_cx486 ? 7 : ((is486) ? 6 : 10));
 #ifndef IS_DYNAREC
     instr_cycles += ((is486) ? 6 : 10);
     PREFETCH_RUN(instr_cycles, 2, rmdat, (cpu_mod == 3) ? 0 : 1, 0, 0, 0, 1);
@@ -192,9 +192,9 @@ opBSR_l_a16(uint32_t fetchdat)
     if (cpu_state.abrt)
         return 1;
 
-    BS_common(31, -1, -1, cpu_state.regs[cpu_reg].l, 3);
+    BS_common(31, -1, -1, cpu_state.regs[cpu_reg].l, is_cx486 ? 1 : (3));
 
-    CLOCK_CYCLES((is486) ? 6 : 10);
+    CLOCK_CYCLES(is_cx486 ? 7 : ((is486) ? 6 : 10));
 #ifndef IS_DYNAREC
     instr_cycles += ((is486) ? 6 : 10);
     PREFETCH_RUN(instr_cycles, 2, rmdat, 0, (cpu_mod == 3) ? 0 : 1, 0, 0, 0);
@@ -216,9 +216,9 @@ opBSR_l_a32(uint32_t fetchdat)
     if (cpu_state.abrt)
         return 1;
 
-    BS_common(31, -1, -1, cpu_state.regs[cpu_reg].l, 3);
+    BS_common(31, -1, -1, cpu_state.regs[cpu_reg].l, is_cx486 ? 1 : (3));
 
-    CLOCK_CYCLES((is486) ? 6 : 10);
+    CLOCK_CYCLES(is_cx486 ? 7 : ((is486) ? 6 : 10));
 #ifndef IS_DYNAREC
     instr_cycles += ((is486) ? 6 : 10);
     PREFETCH_RUN(instr_cycles, 2, rmdat, 0, (cpu_mod == 3) ? 0 : 1, 0, 0, 1);

@@ -2060,10 +2060,10 @@ cpu_set(void)
 
             timing_rr  = 1; /* register dest - register src */
             timing_rm  = 3; /* register dest - memory src */
-            timing_mr  = 3; /* memory dest   - register src */
+            timing_mr  = (cpu_s->cpu_type == CPU_STPC) ? 3 : 4; /* memory dest   - register src */
             timing_mm  = 3;
             timing_rml = 3; /* register dest - memory src long */
-            timing_mrl = 3; /* memory dest   - register src long */
+            timing_mrl = (cpu_s->cpu_type == CPU_STPC) ? 3 : 4; /* memory dest   - register src long */
             timing_mml = 3;
             timing_bt  = (cpu_s->cpu_type == CPU_STPC) ? 3 : 5; /* branch taken: 6 with the next */
             timing_bnt = 1; /* branch not taken */

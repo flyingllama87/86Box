@@ -323,7 +323,7 @@
             tempc = CF_SET() ? 1 : 0;                                                                       \
         setflags##32 flagops;                                                                               \
         EAX = operation;                                                                                    \
-        CLOCK_CYCLES(timing_rr);                                                                            \
+        CLOCK_CYCLES(is_cx486 ? 2 : timing_rr);                                                             \
         PREFETCH_RUN(timing_rr, 5, -1, 0, 0, 0, 0, 0);                                                      \
         return 0;                                                                                           \
     }

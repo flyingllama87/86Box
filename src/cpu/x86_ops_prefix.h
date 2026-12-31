@@ -8,7 +8,7 @@
                                                                               \
         cpu_state.ea_seg = &seg;                                              \
         cpu_state.ssegs  = 1;                                                 \
-        CLOCK_CYCLES(4);                                                      \
+        CLOCK_CYCLES(is_cx486 ? 1 : 4);                                       \
         PREFETCH_PREFIX();                                                    \
                                                                               \
         if (opcode_table[fetchdat & 0xff])                                    \
@@ -25,7 +25,7 @@
                                                                               \
         cpu_state.ea_seg = &seg;                                              \
         cpu_state.ssegs  = 1;                                                 \
-        CLOCK_CYCLES(4);                                                      \
+        CLOCK_CYCLES(is_cx486 ? 1 : 4);                                       \
         PREFETCH_PREFIX();                                                    \
                                                                               \
         if (opcode_table[(fetchdat & 0xff) | 0x100])                          \
@@ -42,7 +42,7 @@
                                                                               \
         cpu_state.ea_seg = &seg;                                              \
         cpu_state.ssegs  = 1;                                                 \
-        CLOCK_CYCLES(4);                                                      \
+        CLOCK_CYCLES(is_cx486 ? 1 : 4);                                       \
         PREFETCH_PREFIX();                                                    \
                                                                               \
         if (opcode_table[(fetchdat & 0xff) | 0x200])                          \
@@ -59,7 +59,7 @@
                                                                               \
         cpu_state.ea_seg = &seg;                                              \
         cpu_state.ssegs  = 1;                                                 \
-        CLOCK_CYCLES(4);                                                      \
+        CLOCK_CYCLES(is_cx486 ? 1 : 4);                                       \
         PREFETCH_PREFIX();                                                    \
                                                                               \
         if (opcode_table[(fetchdat & 0xff) | 0x300])                          \
@@ -99,7 +99,7 @@ op_66(uint32_t fetchdat) /*Data size select*/
     cpu_state.pc++;
 
     cpu_state.op32 = ((use32 & 0x100) ^ 0x100) | (cpu_state.op32 & 0x200);
-    CLOCK_CYCLES(2);
+    CLOCK_CYCLES(is_cx486 ? 1 : 2);
     PREFETCH_PREFIX();
     return x86_opcodes[(fetchdat & 0xff) | cpu_state.op32](fetchdat >> 8);
 }
@@ -112,7 +112,7 @@ op_67(uint32_t fetchdat) /*Address size select*/
     cpu_state.pc++;
 
     cpu_state.op32 = ((use32 & 0x200) ^ 0x200) | (cpu_state.op32 & 0x100);
-    CLOCK_CYCLES(2);
+    CLOCK_CYCLES(is_cx486 ? 1 : 2);
     PREFETCH_PREFIX();
     return x86_opcodes[(fetchdat & 0xff) | cpu_state.op32](fetchdat >> 8);
 }
@@ -126,7 +126,7 @@ op_66_REPE(uint32_t fetchdat) /*Data size select*/
     cpu_state.pc++;
 
     cpu_state.op32 = ((use32 & 0x100) ^ 0x100) | (cpu_state.op32 & 0x200);
-    CLOCK_CYCLES(2);
+    CLOCK_CYCLES(is_cx486 ? 1 : 2);
     PREFETCH_PREFIX();
     if (x86_opcodes_REPE[(fetchdat & 0xff) | cpu_state.op32])
         return x86_opcodes_REPE[(fetchdat & 0xff) | cpu_state.op32](fetchdat >> 8);
@@ -141,7 +141,7 @@ op_67_REPE(uint32_t fetchdat) /*Address size select*/
     cpu_state.pc++;
 
     cpu_state.op32 = ((use32 & 0x200) ^ 0x200) | (cpu_state.op32 & 0x100);
-    CLOCK_CYCLES(2);
+    CLOCK_CYCLES(is_cx486 ? 1 : 2);
     PREFETCH_PREFIX();
     if (x86_opcodes_REPE[(fetchdat & 0xff) | cpu_state.op32])
         return x86_opcodes_REPE[(fetchdat & 0xff) | cpu_state.op32](fetchdat >> 8);
@@ -156,7 +156,7 @@ op_66_REPNE(uint32_t fetchdat) /*Data size select*/
     cpu_state.pc++;
 
     cpu_state.op32 = ((use32 & 0x100) ^ 0x100) | (cpu_state.op32 & 0x200);
-    CLOCK_CYCLES(2);
+    CLOCK_CYCLES(is_cx486 ? 1 : 2);
     PREFETCH_PREFIX();
     if (x86_opcodes_REPNE[(fetchdat & 0xff) | cpu_state.op32])
         return x86_opcodes_REPNE[(fetchdat & 0xff) | cpu_state.op32](fetchdat >> 8);
@@ -171,7 +171,7 @@ op_67_REPNE(uint32_t fetchdat) /*Address size select*/
     cpu_state.pc++;
 
     cpu_state.op32 = ((use32 & 0x200) ^ 0x200) | (cpu_state.op32 & 0x100);
-    CLOCK_CYCLES(2);
+    CLOCK_CYCLES(is_cx486 ? 1 : 2);
     PREFETCH_PREFIX();
     if (x86_opcodes_REPNE[(fetchdat & 0xff) | cpu_state.op32])
         return x86_opcodes_REPNE[(fetchdat & 0xff) | cpu_state.op32](fetchdat >> 8);
