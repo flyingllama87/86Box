@@ -49,6 +49,49 @@
 #include <86box/sound.h>
 
 /* CS4031 */
+/* Port E1h of the AST Advantage! Adventure 6000 series. Bit 0 turns the flash
+   ROM's programming voltage off and bit 1 the onboard video. Bit 1 reads as the
+   setting of the flash recovery jumper. */
+static uint8_t
+ast6066d_e1_read(UNUSED(uint16_t port), UNUSED(void *priv))
+{
+    return 0xfd;
+}
+
+static void
+ast6066d_e1_write(UNUSED(uint16_t port), UNUSED(uint8_t val), UNUSED(void *priv))
+{
+}
+
+int
+machine_at_ast6066d_init(const machine_t *model)
+{
+    int ret;
+
+    ret = bios_load_linear("roms/machines/ast6066d/ast6000_am27c010.bin",
+                           0x000e0000, 131072, 0);
+
+    if (bios_only || !ret)
+        return ret;
+
+    machine_at_common_init(model);
+
+    if (gfxcard[0] == VID_INTERNAL)
+        device_add(machine_get_vid_device(machine));
+
+    device_add(&cs4031_device);
+
+    io_sethandler(0x00e1, 0x0001, ast6066d_e1_read, NULL, NULL,
+                  ast6066d_e1_write, NULL, NULL, NULL);
+
+    device_add_params(machine_get_kbc_device(machine), (void *) model->kbc_params);
+
+    if (fdc_current[0] == FDC_INTERNAL)
+        device_add(&fdc_at_device);
+
+    return ret;
+}
+
 int
 machine_at_cs4031_init(const machine_t *model)
 {
