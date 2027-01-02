@@ -76,6 +76,11 @@ refreshread(void)
 {
     fatal("Unexpected channel-zero refresh");
 }
+
+void
+cpu_mem_dma(void)
+{
+}
 void
 refreshread_vx0(void)
 {

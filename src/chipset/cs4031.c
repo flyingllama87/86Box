@@ -229,6 +229,18 @@ cs4031_block_init(cs4031_t *dev)
     cs4031_block_recalc(dev);
 }
 
+/* DRAM timing: 3-2-2-2 or 4-3-3-3 for a line and 2 T states and the wait state
+   for a write to an open row; precharge and RAS-to-CAS delay for another. */
+static void
+cs4031_dram_recalc(cs4031_t *dev)
+{
+    const uint8_t val       = dev->regs[0x10];
+    const int     precharge = (val & 0x20) ? 3 : 2;
+
+    cpu_mem_set_dram((val & 0x01) ? 13 : 9, (val & 0x10) ? 3 : 2,
+                     precharge + ((val & 0x04) ? 2 : 1), precharge + ((val & 0x08) ? 2 : 1));
+}
+
 static void
 cs4031_write(uint16_t addr, uint8_t val, void *priv)
 {
@@ -255,6 +267,7 @@ cs4031_write(uint16_t addr, uint8_t val, void *priv)
 
                 case 0x10:
                     dev->regs[dev->index] = val & 0x3d;
+                    cs4031_dram_recalc(dev);
                     break;
 
                 case 0x11:
@@ -322,6 +335,7 @@ cs4031_close(void *priv)
 {
     cs4031_t *dev = (cs4031_t *) priv;
 
+    cpu_mem_set_dram(0, 0, 0, 0);
     free(dev);
 }
 

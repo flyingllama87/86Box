@@ -319,6 +319,7 @@ bool m808x_86box_dma_cancel_request_ex(void (*ack_callback)(void *opaque), void 
 void nmi_raise(void) { }
 void ps2_cache_clean(void) { }
 void refreshread(void) { }
+void cpu_mem_dma(void) { }
 void refreshread_vx0(void) { }
 void sub_cycles(int c) { (void) c; }
 

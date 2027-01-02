@@ -23,6 +23,11 @@
 #include "x87.h"
 #include "x87_add_rc.h"
 #include "x87_timings.h"
+#include "mem_timing.h"
+
+#define MEM_TIMING_READ(addr)  (cpu_mem_timing ? cpu_mem_read(addr) : (void) 0)
+#define MEM_TIMING_WRITE(addr) (cpu_mem_timing ? cpu_mem_write(addr) : (void) 0)
+#define MEM_TIMING_WRITTEN()   (cpu_mem_video ? cpu_mem_video_written() : (void) 0)
 #include <86box/io.h>
 #include <86box/mem.h>
 #include <86box/nmi.h>
@@ -213,20 +218,20 @@ fetch_ea_16_long(uint32_t rmdat)
 #define CLOCK_CYCLES(c) cycles -= (c)
 
 /* The x87 works on its own until x87_busy_until. The integer unit only waits for
-   it at the next x87 instruction or WAIT, so nothing else has to look at it.
-   exec386() advances the TSC after every instruction, so that is the time an
-   instruction starts at. */
+   it at the next x87 instruction or WAIT, so nothing else has to look at it. */
 static uint64_t x87_busy_until;
 static uint64_t x87_op_end;
 
 static __inline void
 x87_sync(int clocks)
 {
+    const uint64_t now = CPU_MEM_NOW();
+
     /* The longest instruction is well below this: the TSC has been set back. */
-    if ((x87_busy_until > tsc) && ((x87_busy_until - tsc) < 2048))
-        cycles -= (int) (x87_busy_until - tsc);
+    if ((x87_busy_until > now) && ((x87_busy_until - now) < 2048))
+        cycles -= (int) (x87_busy_until - now);
     else
-        x87_busy_until = tsc;
+        x87_busy_until = now;
     x87_op_end = x87_busy_until + clocks;
 }
 
@@ -1836,7 +1841,10 @@ exec386_common(int32_t cycs, const int dbg)
                 }
             }
 
-            ins_cycles = cycles;
+            ins_cycles         = cycles;
+            cpu_mem_ins_cycles = cycles;
+            if (cpu_mem_timing && (((cs + cpu_state.pc) >> 4) != cpu_mem_code_line))
+                cpu_mem_code(cs + cpu_state.pc);
             ins_tsc    = tsc;
 
             oldcs  = CS;

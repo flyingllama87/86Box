@@ -121,6 +121,7 @@ static int refreshes;
 static int stolen;
 
 void refreshread(void) { refreshes++; }
+void cpu_mem_dma(void) { }
 void refreshread_vx0(void) { abort(); }
 void sub_cycles(int c) { stolen += c; }
 
