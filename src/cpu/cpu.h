@@ -460,6 +460,8 @@ extern cpu_state_t cpu_state;
 
 extern int    cpu_isintel;
 extern int    cpu_iscyrix;
+extern int      is_cx486;
+extern int      is_cx486dx;
 extern int    cpu_16bitbus;
 extern int    cpu_64bitbus;
 extern int    cpu_pci_speed;

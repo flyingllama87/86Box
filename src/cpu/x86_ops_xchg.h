@@ -288,7 +288,7 @@ opXCHG_EAX_ESP(UNUSED(uint32_t fetchdat))
             reg = (reg >> 24) | ((reg >> 8) & 0xff00) | ((reg << 8) & 0xff0000) | ((reg << 24) & 0xff000000); \
         else                                                                                                  \
             reg &= 0xffff0000;                                                                                \
-        CLOCK_CYCLES(1);                                                                                      \
+        CLOCK_CYCLES(is_cx486dx ? 5 : 1);                                                                       \
         PREFETCH_RUN(1, 1, -1, 0, 0, 0, 0, 0);                                                                \
         return 0;                                                                                             \
     }

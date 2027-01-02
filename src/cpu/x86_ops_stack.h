@@ -1,3 +1,6 @@
+/* Cx486DX: measured on a Cx486DX2. */
+#define POP_R_CLOCKS (is_cx486dx ? 2 : (is486 ? 1 : 4))
+
 #define PUSH_W_OP(reg)                         \
     static int opPUSH_##reg(UNUSED(uint32_t fetchdat)) \
     {                                          \
@@ -23,7 +26,7 @@
         /* A faulting POP must not modify its destination register. */ \
         if (!cpu_state.abrt)                   \
             reg = popped_val;                  \
-        CLOCK_CYCLES((is486) ? 1 : 4);         \
+        CLOCK_CYCLES(POP_R_CLOCKS);              \
         PREFETCH_RUN(4, 1, -1, 1, 0, 0, 0, 0); \
         return cpu_state.abrt;                 \
     }
@@ -35,7 +38,7 @@
         /* A faulting POP must not modify its destination register. */ \
         if (!cpu_state.abrt)                   \
             reg = popped_val;                  \
-        CLOCK_CYCLES((is486) ? 1 : 4);         \
+        CLOCK_CYCLES(POP_R_CLOCKS);              \
         PREFETCH_RUN(4, 1, -1, 0, 1, 0, 0, 0); \
         return cpu_state.abrt;                 \
     }

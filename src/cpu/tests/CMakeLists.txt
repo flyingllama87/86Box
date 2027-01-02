@@ -96,6 +96,13 @@ add_executable(fdiv_precision_test fdiv_precision_test.c
 add_test(NAME fdiv-precision COMMAND fdiv_precision_test)
 
 # --------------------------------------------------------------------------
+# The integer instructions of the Cx486S and Cx486DX, held to the clocks of
+# the data sheets and to measured ones. Pass or fail.
+# --------------------------------------------------------------------------
+add_executable(cx486_clocks_test cx486_clocks_test.c ${TIMING_MODEL_SOURCES})
+add_test(NAME cx486-clocks COMMAND cx486_clocks_test)
+
+# --------------------------------------------------------------------------
 # What the interpreter's MOV to CR0 and CR3 charge on top of the MOV's own
 # clocks. Pass or fail.
 # --------------------------------------------------------------------------

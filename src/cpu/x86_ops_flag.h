@@ -3,7 +3,7 @@ opCMC(UNUSED(uint32_t fetchdat))
 {
     flags_rebuild();
     cpu_state.flags ^= C_FLAG;
-    CLOCK_CYCLES(2);
+    CLOCK_CYCLES(is_cx486dx ? 1 : 2);
     PREFETCH_RUN(2, 1, -1, 0, 0, 0, 0, 0);
     return 0;
 }
@@ -13,7 +13,7 @@ opCLC(UNUSED(uint32_t fetchdat))
 {
     flags_rebuild();
     cpu_state.flags &= ~C_FLAG;
-    CLOCK_CYCLES(2);
+    CLOCK_CYCLES(is_cx486dx ? 1 : 2);
     PREFETCH_RUN(2, 1, -1, 0, 0, 0, 0, 0);
     return 0;
 }
@@ -21,7 +21,7 @@ static int
 opCLD(UNUSED(uint32_t fetchdat))
 {
     cpu_state.flags &= ~D_FLAG;
-    CLOCK_CYCLES(2);
+    CLOCK_CYCLES(is_cx486dx ? 1 : 2);
     PREFETCH_RUN(2, 1, -1, 0, 0, 0, 0, 0);
     return 0;
 }
@@ -48,7 +48,7 @@ opSTC(UNUSED(uint32_t fetchdat))
 {
     flags_rebuild();
     cpu_state.flags |= C_FLAG;
-    CLOCK_CYCLES(2);
+    CLOCK_CYCLES(is_cx486dx ? 1 : 2);
     PREFETCH_RUN(2, 1, -1, 0, 0, 0, 0, 0);
     return 0;
 }
@@ -56,7 +56,7 @@ static int
 opSTD(UNUSED(uint32_t fetchdat))
 {
     cpu_state.flags |= D_FLAG;
-    CLOCK_CYCLES(2);
+    CLOCK_CYCLES(is_cx486dx ? 1 : 2);
     PREFETCH_RUN(2, 1, -1, 0, 0, 0, 0, 0);
     return 0;
 }
@@ -91,7 +91,7 @@ opSAHF(UNUSED(uint32_t fetchdat))
 {
     flags_rebuild();
     cpu_state.flags = (cpu_state.flags & 0xff00) | (AH & 0xd5) | 2;
-    CLOCK_CYCLES(3);
+    CLOCK_CYCLES(is_cx486dx ? 2 : 3);
     PREFETCH_RUN(3, 1, -1, 0, 0, 0, 0, 0);
 
 #if (defined(USE_DYNAREC))

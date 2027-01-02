@@ -24,7 +24,7 @@ opCMPXCHG_b_a16(uint32_t fetchdat)
     if (cpu_state.abrt)
         return 1;
     setsub8(temp2, temp);
-    CLOCK_CYCLES((cpu_mod == 3) ? 6 : 10);
+    CLOCK_CYCLES(is_cx486dx ? ((cpu_mod == 3) ? 4 : 8) : ((cpu_mod == 3) ? 6 : 10));
     return 0;
 }
 static int
@@ -53,7 +53,7 @@ opCMPXCHG_b_a32(uint32_t fetchdat)
     if (cpu_state.abrt)
         return 1;
     setsub8(temp2, temp);
-    CLOCK_CYCLES((cpu_mod == 3) ? 6 : 10);
+    CLOCK_CYCLES(is_cx486dx ? ((cpu_mod == 3) ? 4 : 8) : ((cpu_mod == 3) ? 6 : 10));
     return 0;
 }
 
@@ -83,7 +83,7 @@ opCMPXCHG_w_a16(uint32_t fetchdat)
     if (cpu_state.abrt)
         return 1;
     setsub16(temp2, temp);
-    CLOCK_CYCLES((cpu_mod == 3) ? 6 : 10);
+    CLOCK_CYCLES(is_cx486dx ? ((cpu_mod == 3) ? 4 : 8) : ((cpu_mod == 3) ? 6 : 10));
     return 0;
 }
 static int
@@ -112,7 +112,7 @@ opCMPXCHG_w_a32(uint32_t fetchdat)
     if (cpu_state.abrt)
         return 1;
     setsub16(temp2, temp);
-    CLOCK_CYCLES((cpu_mod == 3) ? 6 : 10);
+    CLOCK_CYCLES(is_cx486dx ? ((cpu_mod == 3) ? 4 : 8) : ((cpu_mod == 3) ? 6 : 10));
     return 0;
 }
 
@@ -142,7 +142,7 @@ opCMPXCHG_l_a16(uint32_t fetchdat)
     if (cpu_state.abrt)
         return 1;
     setsub32(temp2, temp);
-    CLOCK_CYCLES((cpu_mod == 3) ? 6 : 10);
+    CLOCK_CYCLES(is_cx486dx ? ((cpu_mod == 3) ? 4 : 8) : ((cpu_mod == 3) ? 6 : 10));
     return 0;
 }
 static int
@@ -171,7 +171,7 @@ opCMPXCHG_l_a32(uint32_t fetchdat)
     if (cpu_state.abrt)
         return 1;
     setsub32(temp2, temp);
-    CLOCK_CYCLES((cpu_mod == 3) ? 6 : 10);
+    CLOCK_CYCLES(is_cx486dx ? ((cpu_mod == 3) ? 4 : 8) : ((cpu_mod == 3) ? 6 : 10));
     return 0;
 }
 
@@ -334,7 +334,7 @@ opXADD_b_a16(uint32_t fetchdat)
     if ((cpu_mod != 3) || (cpu_reg != cpu_rm)) {
         setr8(cpu_reg, dest);
     }
-    CLOCK_CYCLES((cpu_mod == 3) ? 3 : 4);
+    CLOCK_CYCLES(is_cx486dx ? ((cpu_mod == 3) ? 5 : 6) : ((cpu_mod == 3) ? 3 : 4));
     return 0;
 }
 static int
@@ -358,7 +358,7 @@ opXADD_b_a32(uint32_t fetchdat)
     if ((cpu_mod != 3) || (cpu_reg != cpu_rm)) {
         setr8(cpu_reg, dest);
     }
-    CLOCK_CYCLES((cpu_mod == 3) ? 3 : 4);
+    CLOCK_CYCLES(is_cx486dx ? ((cpu_mod == 3) ? 5 : 6) : ((cpu_mod == 3) ? 3 : 4));
     return 0;
 }
 
@@ -382,7 +382,7 @@ opXADD_w_a16(uint32_t fetchdat)
     /* With one register as both operands, leave the sum in place. */
     if ((cpu_mod != 3) || (cpu_reg != cpu_rm))
         cpu_state.regs[cpu_reg].w = dest;
-    CLOCK_CYCLES((cpu_mod == 3) ? 3 : 4);
+    CLOCK_CYCLES(is_cx486dx ? ((cpu_mod == 3) ? 5 : 6) : ((cpu_mod == 3) ? 3 : 4));
     return 0;
 }
 static int
@@ -405,7 +405,7 @@ opXADD_w_a32(uint32_t fetchdat)
     /* With one register as both operands, leave the sum in place. */
     if ((cpu_mod != 3) || (cpu_reg != cpu_rm))
         cpu_state.regs[cpu_reg].w = dest;
-    CLOCK_CYCLES((cpu_mod == 3) ? 3 : 4);
+    CLOCK_CYCLES(is_cx486dx ? ((cpu_mod == 3) ? 5 : 6) : ((cpu_mod == 3) ? 3 : 4));
     return 0;
 }
 
@@ -429,7 +429,7 @@ opXADD_l_a16(uint32_t fetchdat)
     /* With one register as both operands, leave the sum in place. */
     if ((cpu_mod != 3) || (cpu_reg != cpu_rm))
         cpu_state.regs[cpu_reg].l = dest;
-    CLOCK_CYCLES((cpu_mod == 3) ? 3 : 4);
+    CLOCK_CYCLES(is_cx486dx ? ((cpu_mod == 3) ? 5 : 6) : ((cpu_mod == 3) ? 3 : 4));
     return 0;
 }
 static int
@@ -452,6 +452,6 @@ opXADD_l_a32(uint32_t fetchdat)
     /* With one register as both operands, leave the sum in place. */
     if ((cpu_mod != 3) || (cpu_reg != cpu_rm))
         cpu_state.regs[cpu_reg].l = dest;
-    CLOCK_CYCLES((cpu_mod == 3) ? 3 : 4);
+    CLOCK_CYCLES(is_cx486dx ? ((cpu_mod == 3) ? 5 : 6) : ((cpu_mod == 3) ? 3 : 4));
     return 0;
 }

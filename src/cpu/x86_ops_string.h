@@ -699,7 +699,7 @@ opLODSB_a32(UNUSED(uint32_t fetchdat))
         ESI--;
     else
         ESI++;
-    CLOCK_CYCLES(5);
+    CLOCK_CYCLES(is_cx486dx ? 4 : 5);
     PREFETCH_RUN(5, 1, -1, 1, 0, 0, 0, 1);
     return 0;
 }

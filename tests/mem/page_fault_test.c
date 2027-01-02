@@ -50,6 +50,7 @@ uint32_t     dr[8];
 uint32_t    *eal_r;
 uint32_t    *eal_w;
 uint32_t     easeg;
+int          is_cx486dx;
 int          is286;
 int          is386ex;
 int          is486 = 1;

@@ -438,6 +438,152 @@ cx486dx_integer_clocks(int clocks, int wait)
     return clocks;
 }
 
+/*A 32-bit address with an index register*/
+static int
+has_index(uint32_t fetchdat, int op_32)
+{
+    return (op_32 & 0x200) && ((fetchdat & 0xc0) != 0xc0) && ((fetchdat & 7) == 4) && ((fetchdat & 0x3800) != 0x2000);
+}
+
+/*The clocks of an integer instruction of a Cx486S or Cx486DX where they are not
+  those in the tables, which are returned for the others. The interpreter has the
+  same. First those the Cx486SLC and Cx486DLC data sheets have too (table 6-16)*/
+static int
+cx486_integer_clocks(uint8_t opcode, uint32_t fetchdat, int op_32, int clocks)
+{
+    const int mod3 = (fetchdat & 0xc0) == 0xc0;
+    const int reg  = (fetchdat >> 3) & 7;
+    const int l    = !!(op_32 & 0x100);
+    const int mul  = (l ? 7 : 3) + (mod3 ? 0 : 2);
+
+    if (last_prefix == 0x0f) {
+        if (opcode == 0xaf) /*IMUL*/
+            return mul;
+    } else {
+        switch (opcode) {
+            case 0x69: /*IMUL*/
+            case 0x6b:
+                return mul;
+            case 0x8a: /*MOV from memory*/
+            case 0x8b:
+                return mod3 ? clocks : 2;
+            case 0xa0:
+            case 0xa1:
+                return 2;
+            case 0xf6: /*MUL, IMUL*/
+                if (reg == 4 || reg == 5)
+                    return mod3 ? 3 : 5;
+                break;
+            case 0xf7:
+                if (reg == 4 || reg == 5)
+                    return mul;
+                break;
+            default:
+                break;
+        }
+    }
+    if (cpu_s->cpu_type != CPU_Cx486DX)
+        return clocks;
+
+    /*Measured on a Cx486DX2*/
+    if (last_prefix == 0x0f) {
+        switch (opcode) {
+            case 0x90 ... 0x9f: /*SETcc*/
+            case 0xa4:          /*SHLD with an immediate*/
+                return 2;
+            case 0xab: /*BTS, BTR, BTC*/
+            case 0xb3:
+            case 0xbb:
+                return 4;
+            case 0xba: /*BT, BTS, BTR, BTC with an immediate*/
+                return (reg == 4) ? 3 : 4;
+            case 0xb0: /*CMPXCHG*/
+            case 0xb1:
+                return mod3 ? 4 : 8;
+            case 0xb6: /*MOVZX, MOVSX*/
+            case 0xb7:
+            case 0xbe:
+            case 0xbf:
+                return mod3 ? 2 : 3;
+            case 0xc0: /*XADD*/
+            case 0xc1:
+                return mod3 ? 5 : 6;
+            case 0xc8 ... 0xcf: /*BSWAP*/
+                return 5;
+            default:
+                return clocks;
+        }
+    }
+    switch (opcode) {
+        case 0x05: /*ADD to XOR of EAX and a 32-bit immediate*/
+        case 0x0d:
+        case 0x15:
+        case 0x1d:
+        case 0x25:
+        case 0x2d:
+        case 0x35:
+            return l ? 2 : clocks;
+        case 0x58 ... 0x5f: /*POP*/
+        case 0x8d:          /*LEA*/
+        case 0x90:          /*NOP*/
+        case 0x99:          /*CDQ*/
+        case 0xb0 ... 0xbf: /*MOV of an immediate*/
+            return 2;
+        case 0xc6:
+        case 0xc7:
+            return mod3 ? 2 : 4;
+        case 0x88: /*MOV to memory*/
+        case 0x89:
+            return mod3 ? clocks : 3;
+        case 0xa2:
+        case 0xa3:
+            return 3;
+        case 0xac: /*LODSB*/
+        case 0xc9: /*LEAVE*/
+        case 0xe9: /*JMP*/
+        case 0xeb:
+            return 4;
+        case 0xc0: /*Shifts and rotates*/
+        case 0xc1:
+        case 0xd0:
+        case 0xd1:
+        case 0xd2:
+        case 0xd3:
+            if (reg == 2 || reg == 3) { /*RCL, RCR: one more for each bit*/
+                if (opcode >= 0xd2)
+                    return clocks;
+                return (mod3 ? 5 : 7) + ((opcode >= 0xd0) ? 1 : (mod3 ? ((fetchdat >> 8) & 31) : 1));
+            }
+            if (mod3)
+                clocks = (reg < 2) ? 2 : 1;
+            else
+                clocks = 4;
+            return clocks + ((opcode >= 0xd2) ? 1 : 0);
+        case 0xc2: /*RET*/
+        case 0xc3:
+        case 0xe0: /*LOOP*/
+        case 0xe1:
+        case 0xe2:
+            return 7;
+        case 0xe8: /*CALL*/
+            return 6;
+        case 0xf5: /*CMC, CLC, STC, CLD, STD*/
+        case 0xf8:
+        case 0xf9:
+        case 0xfc:
+        case 0xfd:
+            return 1;
+        case 0xf6: /*DIV*/
+            return (reg == 6) ? 11 : clocks;
+        case 0xf7: /*DIV, IDIV*/
+            if (reg == 6 && l)
+                return 38;
+            return (reg == 7) ? (l ? 38 : 20) : clocks;
+        default:
+            return clocks;
+    }
+}
+
 void
 codegen_timing_486_block_start(void)
 {
@@ -456,7 +602,12 @@ codegen_timing_486_prefix(uint8_t prefix, UNUSED(uint32_t fetchdat))
 {
     /*Counted as it is decoded: a fetch fault in a later prefix leaves with
       the cycles of the ones before it (codegen_generate_call)*/
-    codegen_block_cycles += COUNT(opcode_timings_486[prefix], 0);
+    int clocks = COUNT(opcode_timings_486[prefix], 0);
+
+    /*The segment, operand size and address size prefixes take 1, measured*/
+    if (cpu_s->cpu_type == CPU_Cx486DX && clocks > 1)
+        clocks = 1;
+    codegen_block_cycles += clocks;
     last_prefix = prefix;
 }
 
@@ -468,6 +619,7 @@ codegen_timing_486_opcode(uint8_t opcode, uint32_t fetchdat, int op_32, UNUSED(u
     int             mod3 = ((fetchdat & 0xc0) == 0xc0);
     int             bit8 = !(opcode & 1);
     int             wait = (opcode == 0x9b) && (last_prefix != 0x0f);
+    const uint8_t   byte = opcode; /*opcode becomes the index in a group's table*/
 
     switch (last_prefix) {
         case 0x0f:
@@ -569,10 +721,16 @@ codegen_timing_486_opcode(uint8_t opcode, uint32_t fetchdat, int op_32, UNUSED(u
         timing_count = cx486dx_x87_clocks(last_prefix, fetchdat & 0xff);
     else
         timing_count += COUNT(timings[opcode], op_32);
+    if ((cpu_s->cpu_type == CPU_Cx486S || cpu_s->cpu_type == CPU_Cx486DX) && (last_prefix & 0xf8) != 0xd8)
+        timing_count = cx486_integer_clocks(byte, fetchdat, op_32, timing_count);
     /*/6 and /7 of D8, DA, DC and DE*/
     if ((last_prefix & 0xf9) == 0xd8 && opcode >= 6 && timings[opcode])
         timing_count = divide_clocks(timing_count, mod3);
-    if (regmask_modified & get_addr_regmask(deps[opcode], fetchdat, op_32))
+    if (cpu_s->cpu_type == CPU_Cx486DX) {
+        /*Measured: no AGI stall, but an index register takes one more*/
+        if ((deps[opcode] & MODRM) && has_index(fetchdat, op_32))
+            timing_count++;
+    } else if (regmask_modified & get_addr_regmask(deps[opcode], fetchdat, op_32))
         timing_count++; /*AGI stall*/
     if (x87_rest && (last_prefix & 0xf8) != 0xd8)
         timing_count = cx486dx_integer_clocks(timing_count, wait);

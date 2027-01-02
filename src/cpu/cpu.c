@@ -265,6 +265,8 @@ int is486 = 1;
 int is586 = 0;
 int cpu_isintel;
 int cpu_iscyrix;
+int is_cx486;   /* Cx486SLC to Cx486DX2 */
+int is_cx486dx; /* Cx486DX and Cx486DX2 */
 int hascache;
 int isibm486;
 int israpidcad;
@@ -1314,6 +1316,9 @@ cpu_set(void)
     }
 
     cpu_isintel = !strcmp(cpu_f->manufacturer, "Intel");
+    is_cx486    = (cpu_s->cpu_type == CPU_486SLC) || (cpu_s->cpu_type == CPU_486DLC) ||
+                  (cpu_s->cpu_type == CPU_Cx486S) || (cpu_s->cpu_type == CPU_Cx486DX);
+    is_cx486dx  = (cpu_s->cpu_type == CPU_Cx486DX);
     cpu_iscyrix = !strcmp(cpu_f->manufacturer, "Cyrix") || !strcmp(cpu_f->manufacturer, "ST");
 
     /* SL-Enhanced Intel 486s have the same SMM save state table layout as Pentiums,
@@ -2077,12 +2082,12 @@ cpu_set(void)
 
             timing_rr  = 1; /* register dest - register src */
             timing_rm  = 3; /* register dest - memory src */
-            timing_mr  = 3; /* memory dest   - register src */
+            timing_mr  = is_cx486dx ? 4 : 3; /* memory dest   - register src */
             timing_mm  = 3;
             timing_rml = 3; /* register dest - memory src long */
-            timing_mrl = 3; /* memory dest   - register src long */
+            timing_mrl = is_cx486dx ? 4 : 3; /* memory dest   - register src long */
             timing_mml = 3;
-            timing_bt  = 3; /* branch taken */
+            timing_bt  = (cpu_s->cpu_type == CPU_STPC) ? 3 : 5; /* branch taken: 6 with the next */
             timing_bnt = 1; /* branch not taken */
 
             timing_int                = 4;
@@ -2105,7 +2110,7 @@ cpu_set(void)
             timing_jmp_pm             = 26;
             timing_jmp_pm_gate        = 37;
 
-            timing_misaligned = 3;
+            timing_misaligned = is_cx486dx ? 2 : 3;
 
             if (cpu_s->cpu_type == CPU_STPC)
                 cpu_features = CPU_FEATURE_RDTSC;

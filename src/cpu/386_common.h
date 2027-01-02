@@ -1040,8 +1040,14 @@ geteal(void)
         return cpu_state.regs[cpu_rm].l;
     if (ea_outside_limit(4))
         return 0;
-    if (eal_r)
+    if (eal_r) {
+#ifndef IS_DYNAREC
+        /* readmemll() and the recompiler charge for it themselves */
+        if (is_cx486dx && ((easeg + cpu_state.eaaddr) & 3))
+            cycles -= timing_misaligned;
+#endif
         return *eal_r;
+    }
     return readmeml_ea(easeg, cpu_state.eaaddr);
 }
 

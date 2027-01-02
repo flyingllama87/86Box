@@ -5,7 +5,7 @@
         if (cpu_mod != 3)                                \
             SEG_CHECK_READ(cpu_state.ea_seg);            \
         seteab((cond_##condition) ? 1 : 0);              \
-        CLOCK_CYCLES(4);                                 \
+        CLOCK_CYCLES(is_cx486dx ? 2 : 4);                   \
         return cpu_state.abrt;                           \
     }                                                    \
                                                          \
@@ -15,7 +15,7 @@
         if (cpu_mod != 3)                                \
             SEG_CHECK_READ(cpu_state.ea_seg);            \
         seteab((cond_##condition) ? 1 : 0);              \
-        CLOCK_CYCLES(4);                                 \
+        CLOCK_CYCLES(is_cx486dx ? 2 : 4);                   \
         return cpu_state.abrt;                           \
     }
 
